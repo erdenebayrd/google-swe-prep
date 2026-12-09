@@ -1,0 +1,32 @@
+# On every push to main, wake Claude's "Deploy app from GitHub main" task.
+# Claude then runs all app tests on main and republishes the Mock Interview Room
+# app only if they pass (on failure it opens a GitHub issue instead).
+# Needs the repo secret CLAUDE_DEPLOY_TOKEN (the task's API trigger token).
+name: Deploy app
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: deploy-app
+  cancel-in-progress: false
+jobs:
+  wake-claude:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fire Claude's deploy task
+        env:
+          TOKEN: ${{ secrets.CLAUDE_DEPLOY_TOKEN }}
+          SHA: ${{ github.sha }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::error::Repo secret CLAUDE_DEPLOY_TOKEN is not set; Claude was not notified."
+            exit 1
+          fi
+          curl -sS --fail-with-body -X POST \
+            https://api.anthropic.com/v1/claude_code/routines/trig_01GAZFLvZtqF617yKz1JyHa3/fire \
+            -H "Authorization: Bearer $TOKEN" \
+            -H "anthropic-beta: experimental-cc-routine-2026-04-01" \
+            -H "anthropic-version: 2023-06-01" \
+            -H "Content-Type: application/json" \
+            -d "{\"text\": \"push to main: $SHA\"}"
