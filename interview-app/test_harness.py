@@ -1,7 +1,8 @@
 import base64, json, asyncio, sys
+from testenv import APP, BANK, url, chrome
 from playwright.async_api import async_playwright
-html=open('/home/user/work/index.html').read()
-bank=base64.b64encode(open('/mnt/project-files/problem-bank/problems.json','rb').read()).decode()
+html=APP.read_text(encoding="utf-8")
+bank=base64.b64encode(BANK.read_bytes()).decode()
 mock=r"""<script>
 window.__calls=[];window.__spoken=[];window.__dictLog=[];window.__cancels=0;window.__maxQ=0;window.__vis="visible";window.__noRaf=false;
 (function(){
@@ -75,7 +76,7 @@ window.claude={use:async n=>caps[n]||null};
 })();
 </script>""".replace("BANK",bank)
 html=html.replace("<script>\n{",mock+"\n<script>\n{",1)
-open('l.html','w').write(html)
+open('l.html','w',encoding='utf-8').write(html)
 
 FAIL=[]
 def check(name,cond,extra=""):
@@ -86,7 +87,7 @@ async def newpage(b,w=1280,h=820):
     pg=await b.new_page(viewport={"width":w,"height":h})
     errs=[];pg.on("pageerror",lambda e:errs.append(str(e)))
     await pg.clock.install()
-    await pg.goto("file:///home/user/test/l.html")
+    await pg.goto(url("l.html"))
     await pg.clock.run_for(500)
     return pg,errs
 async def calls(pg): return await pg.evaluate("window.__calls")
@@ -256,7 +257,7 @@ async def test_beh(b):
 
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path="/usr/bin/google-chrome")
+        b=await p.chromium.launch(**chrome())
         for t in [test_stern,test_friendly,test_neutral,test_ai,test_beh]:
             try: await t(b)
             except Exception as e:
@@ -264,3 +265,4 @@ async def main():
         await b.close()
     print("\nFAILED:",FAIL if FAIL else "none")
 asyncio.run(main())
+sys.exit(1 if FAIL else 0)

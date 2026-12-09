@@ -1,10 +1,11 @@
-import asyncio, json, base64, re
+import asyncio, json, base64, re, sys
+from testenv import HERE, BANK, url, chrome
 from playwright.async_api import async_playwright
-src=open('/mnt/project-files/interview-app/test_harness.py').read()
+src=(HERE/"test_harness.py").read_text(encoding="utf-8")
 ns={}
 exec(src.split("FAIL=[]")[0],ns)   # rebuilds l.html (mock answers SEENIT with [[SWITCH_PROBLEM]])
 base=open('l.html').read()
-raw=open('/mnt/project-files/problem-bank/problems.json','rb').read()
+raw=BANK.read_bytes()
 bank=json.loads(raw)
 b64=base64.b64encode(raw).decode()
 assert b64 in base
@@ -23,14 +24,14 @@ def words(t,n=6):
     t=re.sub(r"[`\"*]"," ",t);return " ".join(t.split()[:n])
 async def newpage(b,f="l.html"):
     pg=await b.new_page(viewport={"width":1280,"height":820});errs=[];pg.on("pageerror",lambda e:errs.append(str(e)))
-    await pg.clock.install();await pg.goto("file:///home/user/test/"+f);await pg.clock.run_for(600)
+    await pg.clock.install();await pg.goto(url(f));await pg.clock.run_for(600)
     return pg,errs
 async def rules(pg): return [c for c in await pg.evaluate("window.__calls") if c.get("first")][-1]
 async def said_since(pg,n0): return " ".join(x["t"] for x in (await pg.evaluate("window.__spoken"))[n0:])
 BACKUP=re.compile(r'You have a backup problem ready: "(.*?)"\. Real interviewers')
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path="/usr/bin/google-chrome")
+        b=await p.chromium.launch(**chrome())
         print("== DSA, stern: candidate says they've seen it, interviewer switches ==")
         pg,errs=await newpage(b)
         await pg.select_option("#persona","stern");await pg.click("#start");await pg.clock.run_for(400)
@@ -141,3 +142,4 @@ async def main():
         await b.close()
     print("\nFAILED:",FAIL if FAIL else "none")
 asyncio.run(main())
+sys.exit(1 if FAIL else 0)

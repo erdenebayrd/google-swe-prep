@@ -1,6 +1,7 @@
-import asyncio
+import asyncio, sys
+from testenv import HERE, url, chrome
 from playwright.async_api import async_playwright
-src=open('/home/user/test/live.py').read()
+src=(HERE/"test_harness.py").read_text(encoding="utf-8")
 ns={}
 exec(src.split("FAIL=[]")[0],ns)   # rebuilds l.html from the current index.html
 FAIL=[]
@@ -10,12 +11,12 @@ def check(name,cond,extra=""):
 async def newpage(b,scheme="light",w=1280,h=820):
     pg=await b.new_page(viewport={"width":w,"height":h},color_scheme=scheme)
     errs=[];pg.on("pageerror",lambda e:errs.append(str(e)))
-    await pg.clock.install();await pg.goto("file:///home/user/test/l.html");await pg.clock.run_for(600)
+    await pg.clock.install();await pg.goto(url("l.html"));await pg.clock.run_for(600)
     return pg,errs
 async def val(pg): return await pg.input_value("#code")
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path="/usr/bin/google-chrome")
+        b=await p.chromium.launch(**chrome())
         print("== coding round: the shared doc is a plain code pad ==")
         pg,errs=await newpage(b,"dark")
         await pg.select_option("#persona","stern");await pg.click("#start");await pg.clock.run_for(2400);await pg.wait_for_timeout(1800)
@@ -98,3 +99,4 @@ async def main():
         await b.close()
     print("\nFAILED:",FAIL if FAIL else "none")
 asyncio.run(main())
+sys.exit(1 if FAIL else 0)

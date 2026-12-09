@@ -1,6 +1,7 @@
-import asyncio, json
+import asyncio, json, sys
+from testenv import HERE, url, chrome
 from playwright.async_api import async_playwright
-src=open('/home/user/test/live.py').read()
+src=(HERE/"test_harness.py").read_text(encoding="utf-8")
 ns={}
 exec(src.split("FAIL=[]")[0],ns)   # rebuilds l.html from the current index.html (default voices = the user's natural set + junk)
 base=open('l.html').read()
@@ -26,13 +27,13 @@ def check(name,cond,extra=""):
     if not cond: FAIL.append(name)
 async def page(b,f):
     pg=await b.new_page(viewport={"width":1100,"height":760});errs=[];pg.on("pageerror",lambda e:errs.append(str(e)))
-    await pg.clock.install();await pg.goto("file:///home/user/test/"+f);await pg.clock.run_for(600)
+    await pg.clock.install();await pg.goto(url(f));await pg.clock.run_for(600)
     return pg,errs
 async def opts(pg): return await pg.eval_on_selector_all("#accent option","o=>o.map(x=>x.value+':'+x.textContent)")
 async def groups(pg): return await pg.eval_on_selector_all("#accent optgroup","g=>g.map(x=>x.label+': '+[...x.children].map(o=>o.textContent).join(' | '))")
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path="/usr/bin/google-chrome")
+        b=await p.chromium.launch(**chrome())
 
         print("== Mac voices only (Claude's voice not offered) ==")
         pg,errs=await page(b,"l_mac.html")
@@ -160,3 +161,4 @@ async def main():
         await b.close()
     print("\nFAILED:",FAIL if FAIL else "none")
 asyncio.run(main())
+sys.exit(1 if FAIL else 0)

@@ -1,6 +1,7 @@
-import asyncio, json
+import asyncio, json, sys
+from testenv import HERE, url, chrome
 from playwright.async_api import async_playwright
-src=open('/home/user/test/live.py').read()
+src=(HERE/"test_harness.py").read_text(encoding="utf-8")
 ns={}
 exec(src.split("FAIL=[]")[0],ns)   # rebuilds l.html from the current index.html
 base=open('l.html').read()
@@ -23,11 +24,11 @@ def check(name,cond,extra=""):
 WIN={"titleBarStyle":"default","movable":True,"resizable":True,"minimizable":True,"maximizable":True,"fullscreenable":True,"minWidth":600,"minHeight":480}
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path="/usr/bin/google-chrome")
+        b=await p.chromium.launch(**chrome())
         for mode in ["apply","next_open","loop"]:
             print(f"\n== installed app window, platform mode: {mode} ==")
             ctx=await b.new_context(viewport={"width":1100,"height":760});pg=await ctx.new_page();errs=[];pg.on("pageerror",lambda e:errs.append(str(e)))
-            await pg.clock.install();await pg.goto("file:///home/user/test/l_desk.html")
+            await pg.clock.install();await pg.goto(url("l_desk.html"))
             await pg.evaluate(f"localStorage.clear();sessionStorage.clear();localStorage.setItem('__mode','{mode}')")
             await pg.reload();await pg.clock.run_for(800)
             calls=await pg.evaluate("window.__setCalls()")
@@ -48,7 +49,7 @@ async def main():
 
         print("\n== full screen button (any view) ==")
         ctx=await b.new_context(viewport={"width":1100,"height":760});pg=await ctx.new_page();errs=[];pg.on("pageerror",lambda e:errs.append(str(e)))
-        await pg.clock.install();await pg.goto("file:///home/user/test/l.html");await pg.clock.run_for(600)
+        await pg.clock.install();await pg.goto(url("l.html"));await pg.clock.run_for(600)
         check("no desktop API: nothing breaks, no note",not await pg.is_visible("#winNote") and not errs,errs)
         check("Full screen button on the home screen",await pg.is_visible("#fsHome") and (await pg.text_content("#fsHome")).strip()=="Full screen")
         await pg.click("#fsHome");await pg.wait_for_timeout(300)
@@ -65,3 +66,4 @@ async def main():
         await b.close()
     print("\nFAILED:",FAIL if FAIL else "none")
 asyncio.run(main())
+sys.exit(1 if FAIL else 0)

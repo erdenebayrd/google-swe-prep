@@ -1,6 +1,7 @@
-import asyncio, json
+import asyncio, json, sys
+from testenv import HERE, url, chrome
 from playwright.async_api import async_playwright
-src=open('/mnt/project-files/interview-app/test_harness.py').read()
+src=(HERE/"test_harness.py").read_text(encoding="utf-8")
 ns={}
 exec(src.split("FAIL=[]")[0],ns)   # rebuilds l.html (mock answers PASTEEX with a [[DOC]] block)
 base=open('l.html').read()
@@ -16,11 +17,11 @@ def check(name,cond,extra=""):
 BLOCK="Example 2:\n  input: nums = [3, 1, 2]\n  output: 6\n"
 async def newpage(b,f="l.html"):
     pg=await b.new_page(viewport={"width":1280,"height":820});errs=[];pg.on("pageerror",lambda e:errs.append(str(e)))
-    await pg.clock.install();await pg.goto("file:///home/user/test/"+f);await pg.clock.run_for(600)
+    await pg.clock.install();await pg.goto(url(f));await pg.clock.run_for(600)
     return pg,errs
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path="/usr/bin/google-chrome")
+        b=await p.chromium.launch(**chrome())
         print("== coding round, Mac voice: candidate asks the interviewer to paste an example ==")
         pg,errs=await newpage(b)
         await pg.select_option("#persona","stern");await pg.click("#start");await pg.clock.run_for(400)
@@ -94,3 +95,4 @@ async def main():
         await b.close()
     print("\nFAILED:",FAIL if FAIL else "none")
 asyncio.run(main())
+sys.exit(1 if FAIL else 0)

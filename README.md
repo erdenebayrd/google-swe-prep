@@ -20,11 +20,12 @@ Conventions: DSA problems give hints only, never solutions, and state no input-s
 
 ```
 pip install playwright && playwright install chromium
-python interview-app/test_harness.py
+python interview-app/run_tests.py            # every test; exits 1 if any fails
+python interview-app/run_tests.py switch doc # only test_switch.py and test_doc.py
 ```
 
-The tests read the bank from `/mnt/project-files/problem-bank/problems.json`; point them at `bank/problems.json` (or `bank/problems.example.json`) to run them from a clone.
+The tests load `interview-app/index.html` with a mocked Claude runtime. They use the first bank they find: `$BANK_JSON`, then `bank/problems.json`, then the Claude project copy, then `bank/problems.example.json`. Several tests need a real bank with a few DSA, AI and behavioral problems, so the example alone isn't enough. Generated test pages go to a temp folder. See `interview-app/testenv.py` for all the options.
 
 ## Updates
 
-This repo is the main source of truth. App changes and bug fixes are committed here. Bank updates go to the local, gitignored `bank/` folder.
+This repo is the main source of truth. Every app change or bug fix is committed and pushed here first. The app is republished only from a commit where `run_tests.py` passes. Bank updates go to the local, gitignored `bank/` folder.
