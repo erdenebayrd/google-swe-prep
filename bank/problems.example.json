@@ -1,0 +1,29 @@
+[
+  {
+    "id": "dsa-example-1",
+    "category": "dsa",
+    "company": "Google",
+    "source": "claude-original",
+    "sourceUrl": "",
+    "sourcePostId": "",
+    "reported": false,
+    "addedAt": "2026-01-01",
+    "title": "Example: first repeated word",
+    "prompt": "Given a sentence, return the first word that appears a second time. Return an empty string if no word repeats.",
+    "clarifications": [
+      { "q": "", "a": "Words are separated by single spaces." },
+      { "q": "Is the comparison case-sensitive?", "a": "No, treat 'The' and 'the' as the same word." }
+    ],
+    "followUps": ["What if the text arrives as a stream you can read only once?"],
+    "hints": [
+      "What do you need to remember about the words you've already seen?",
+      "Which data structure answers 'have I seen this before?' quickly?"
+    ],
+    "solution": null,
+    "testCases": [
+      { "input": "the cat saw the dog", "expected": "the" },
+      { "input": "a b c", "expected": "" }
+    ],
+    "docUrl": ""
+  }
+]

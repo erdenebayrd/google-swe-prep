@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock Interview Room</title>
+<meta name="claude:search" content="A live voice mock-interview room for software engineering interview practice. Pick a coding, AI-assisted or behavioral round and an interviewer personality and accent; your mic stays on for 45 minutes while you talk and write in a shared doc where the interviewer pastes the problem, and the interviewer answers out loud. At the end it writes a scorecard with a hire verdict and per-skill comments, like an interview feedback form.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Roboto+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, focused, a quiet interview room; nothing distracts from the problem.
+   IDEA: a live call that is only a voice and a shared doc, the way a real coding round feels.
+   PICTURE: the interviewer as a small living voice orb in the call bar that pulses when speaking, glows red while you talk.
+   COLOUR and TYPE: white room, near-black ink, cobalt for the interviewer, signal red for your live mic; IBM Plex Sans + Mono.
+   LAYOUT: setup card, then a call bar over a full-height shared doc (AI assistant beside it in AI rounds), then a scorecard sheet. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#111214);--panel:light-dark(#f4f3ef,#1b1c20);--line:light-dark(#e3e1da,#2c2d33);
+--ink:light-dark(#15171c,#ecebe7);--mute:light-dark(#5f6168,#a2a3aa);--blue:light-dark(#2a4dd6,#7d97ff);
+--blueSoft:light-dark(#e6ebff,#222a4a);--red:light-dark(#d23b3b,#ff6b6b);--redSoft:light-dark(#fde8e8,#3d1d1f);
+--ok:light-dark(#1f7a4d,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+button,textarea,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 16px;min-height:44px}
+select{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px;min-height:44px;font-size:16px}
+button:focus-visible,textarea:focus-visible,select:focus-visible,.choice:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+button.primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+.hide{display:none!important}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 10px;text-wrap:balance;font-weight:600}
+h2{font-size:22px;margin:0 0 8px;font-weight:600}
+.mute{color:var(--mute)}.small{font-size:14px}
+pre,code,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;font-size:14px;margin:8px 0}
+/* setup */
+#home{max-width:1080px;margin:0 auto;padding:clamp(28px,5vw,64px) max(5vw,16px)}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin:26px 0 18px}
+.choice{border:1.5px solid var(--line);border-radius:14px;padding:18px;background:var(--panel);cursor:pointer;display:block;position:relative}
+.choice input{position:absolute;opacity:0}
+.choice.on{border-color:var(--blue);background:var(--blueSoft)}
+.choice b{font-size:19px;display:block;margin-bottom:4px}
+.subs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{border-radius:999px;padding:6px 14px;min-height:36px;font-size:14px}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px 16px;align-items:end;margin:0 0 18px;padding:16px;border:1px solid var(--line);border-radius:14px}
+.setup label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.setup label.check{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px;min-height:44px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.hhead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.hhead button{flex:none;margin-top:4px}
+.fsb{display:inline-flex;align-items:center;gap:8px}
+.hide.fsb{display:none}
+.status{font-size:14px;color:var(--mute);margin-top:12px}
+.hist{margin-top:40px;border-top:1px solid var(--line);padding-top:22px}
+.bi{border-bottom:1px solid var(--line)}
+.bi summary{padding:12px 4px;cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.bt{font-weight:600}.bm{flex:1 1 auto}
+.bb{padding:0 4px 16px;font-size:15px;max-width:75ch}.bb p{margin:6px 0}.bb .row{margin-top:10px}
+.hist table{width:100%;border-collapse:collapse;font-size:15px}
+.hist td,.hist th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+.hist th{font-weight:500;color:var(--mute);font-size:13px}
+.v{font-weight:600;white-space:nowrap}
+.v.h{color:var(--ok)}.v.n{color:var(--red)}
+/* room: a call bar over the shared doc, nothing else */
+#room{height:100dvh;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:12px;padding:8px max(2vw,12px);border-bottom:1px solid var(--line);flex:none}
+.bar button{white-space:nowrap}
+.bar .who{flex:1 1 auto}
+#iname{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#state{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live{font-size:14px;font-weight:600;color:var(--mute);white-space:nowrap}
+.live.on{color:var(--red)}.live.tap{color:var(--blue)}
+#clock{font:500 26px/1 "IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+#clock.low{color:var(--red)}
+.orb{width:44px;height:44px;flex:none;position:relative}
+.orb i{position:absolute;inset:0;border-radius:50%;background:var(--blue);opacity:.14;transition:transform .3s}
+.orb i:nth-child(2){inset:7px;opacity:.28}.orb i:nth-child(3){inset:14px;opacity:1}
+.orb.speaking i:nth-child(1){animation:pulse 1.1s ease-in-out infinite}.orb.speaking i:nth-child(2){animation:pulse 1.1s .2s ease-in-out infinite}
+.orb.listening i{background:var(--red)}.orb.listening i:nth-child(1){animation:pulse 1.4s ease-in-out infinite}
+.orb.thinking i:nth-child(1){border:3px dashed var(--blue);background:none;opacity:.6;animation:spin 3s linear infinite}
+@keyframes pulse{50%{transform:scale(1.15)}}@keyframes spin{to{transform:rotate(360deg)}}
+.banner{margin:8px 12px 0;padding:10px 12px;border-radius:10px;background:var(--redSoft);font-size:14px;font-weight:500;flex:none}
+.toast{margin:8px 12px 0;padding:8px 12px;border-radius:10px;background:var(--blueSoft);font-size:14px;flex:none}
+.iline{padding:10px 16px;border-bottom:1px solid var(--line);background:var(--blueSoft);font-size:15px;flex:none;max-height:30vh;overflow:auto;white-space:pre-wrap}
+.work{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.work.ai{grid-template-columns:minmax(0,1fr) minmax(300px,38%)}
+.doc{display:flex;flex-direction:column;min-height:0;background:var(--panel)}
+.dh{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--bg);flex:none}
+.dh b{font-weight:600}
+/* the shared doc: a plain white code pad like the one in Google's interviews. Keyword colouring and auto-indent only:
+   no autocomplete, no closing brackets, no spell check or linting, no run button. Light even in dark mode, like the real one. */
+.doc.padded{color-scheme:light;background:#fff;color:var(--ink)}
+.doc.padded>.dh{align-items:center;padding:6px 12px 6px 20px;background:#fff;border-bottom:1px solid #e8eaed}
+.dtools{margin-left:auto;display:flex;align-items:center;gap:10px}
+.dtools select{min-height:32px;padding:3px 8px;font-size:13px;border-radius:6px;border-color:#dadce0;background:#fff}
+.peers{display:flex;gap:4px}
+.peers i{font:600 12px/24px "IBM Plex Sans",system-ui,sans-serif;font-style:normal;min-width:24px;height:24px;padding:0 7px;border-radius:12px;text-align:center;background:var(--blue);color:#fff}
+.peers i.me{background:#e8eaed;color:#3c4043}
+.pad{flex:1 1 auto;min-height:0;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr);background:var(--panel);cursor:text}
+.doc.padded .pad{background:#fff}
+.pad>#hl,.pad>#code{grid-area:1/1;align-self:stretch;margin:0;border:0;border-radius:0;padding:16px 20px 30vh;font:14px/1.6 "Roboto Mono","SF Mono",Menlo,Consolas,"Liberation Mono",monospace;font-variant-ligatures:none;letter-spacing:normal;word-spacing:normal;text-transform:none;text-indent:0;tab-size:4;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;text-align:start}
+.pad>#hl{background:none;color:#202124;overflow:visible;pointer-events:none}
+.pad>#code{height:auto;resize:none;overflow:hidden;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:#202124;outline:none}
+.pad>#code::selection{background:rgba(26,115,232,.28)}
+.pad>#code::placeholder{color:#9aa0a6;-webkit-text-fill-color:#9aa0a6}
+#hl .k{color:#3b46c4}#hl .s{color:#18794e}#hl .c{color:#80868b}
+.doc:not(.padded) .pad>#hl{color:var(--ink)}.doc:not(.padded) .pad>#code{caret-color:var(--ink)}
+.doc:not(.padded) .pad>#code::placeholder{color:var(--mute);-webkit-text-fill-color:var(--mute)}
+.pad.pasted{animation:flash 1.6s ease-out}
+@keyframes flash{from{background:var(--blueSoft)}}
+.say{border-top:1px solid var(--line);padding:8px 12px;background:var(--bg);flex:none}
+#msg{width:100%;resize:none;height:44px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);font-size:15px}
+#assist{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;border-left:1px solid var(--line)}
+#alog{overflow:auto;padding:12px 16px;font-size:14px}
+#alog .q{font-weight:600;margin-top:12px}
+#alog .a{border-left:3px solid var(--line);padding-left:10px;margin-top:4px}
+#alog .a p{margin:4px 0}#alog .a pre{font-size:13px;margin:6px 0}
+.aform{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:var(--bg)}
+#aq{flex:1;resize:none;height:44px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg)}
+@media(prefers-reduced-motion:reduce){.orb i,.pad.pasted{animation:none!important}}
+/* score */
+#score{max-width:960px;margin:0 auto;padding:clamp(28px,5vw,56px) max(5vw,16px)}
+.verdict{border-radius:16px;padding:26px;background:var(--panel);border:1px solid var(--line);margin:18px 0 26px}
+.verdict .big{font-size:clamp(34px,6vw,52px);font-weight:600;line-height:1.05}
+.scale{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:16px}
+.scale span{height:10px;border-radius:3px;background:var(--line)}
+.scale span.on{background:var(--blue)}
+.lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:4px}
+.dim{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:6px 20px;padding:14px 0;border-bottom:1px solid var(--line)}
+.dim .r{font-weight:600}
+@media(max-width:800px){.work.ai{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,3fr) minmax(0,2fr)}#assist{border-left:0;border-top:2px solid var(--line)}}
+@media(max-width:600px){.dim{grid-template-columns:minmax(0,1fr)}#clock{font-size:20px}.bar{gap:8px;flex-wrap:wrap}#state{display:none}.bar button{padding:8px 12px;min-height:40px}}
+</style>
+</head>
+<body>
+<main id="home">
+  <div class="hhead"><h1>Mock interview room</h1><button id="fsHome" class="hide fsb" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Full screen</span></button></div>
+  <p class="status hide" id="winNote" role="status"></p>
+  <p class="mute" style="max-width:64ch">Pick a round and an interviewer, then talk out loud as in a real call. The interviewer pastes the problem into the shared doc, where you can write code, examples, dry runs or ideas, and they hear you and read the doc as you go. At 45:00 the interview stops and you get a Google-style scorecard. Closing the window ends the interview.</p>
+  <div class="choices" role="radiogroup" aria-label="Round">
+    <label class="choice on" data-r="dsa"><input type="radio" name="r" value="dsa" checked><b>Coding (DSA)</b><span class="mute small">One algorithm problem: clarify, explain, code and dry-run in the shared doc, then follow-ups until time runs out.</span></label>
+    <label class="choice" data-r="ai"><input type="radio" name="r" value="ai"><b>AI round</b><span class="mute small">AI-assisted coding with an assistant beside the doc, or a spoken AI fluency round.</span>
+      <span class="subs" id="subs"><button type="button" class="chip on" data-s="any">Surprise me</button><button type="button" class="chip" data-s="bug">Bug fix</button><button type="button" class="chip" data-s="feature">Feature build</button><button type="button" class="chip" data-s="fluency">AI fluency</button></span></label>
+    <label class="choice" data-r="beh"><input type="radio" name="r" value="beh"><b>Googlyness</b><span class="mute small">Four behavioral questions with probing follow-ups, then your questions for the interviewer.</span></label>
+  </div>
+  <div class="setup">
+    <label>Interviewer
+      <select id="persona"><option value="random">Surprise me</option><option value="friendly">Friendly and helpful</option><option value="neutral">Professional and neutral</option><option value="stern">Stern and impatient</option><option value="silent">Quiet note-taker</option><option value="fast">Fast-paced senior</option></select></label>
+    <label>Accent
+      <select id="accent"><option value="random">Surprise me</option></select></label>
+    <label>Voice
+      <select id="engine"><option value="mix">Mac + Claude voices</option><option value="mac">Mac voices only</option><option value="claude">Claude voice only</option></select></label>
+    <label class="check"><input type="checkbox" id="phones"> I'm wearing headphones (lets me interrupt)</label>
+    <div><button id="testVoice" type="button">Test the voice</button></div>
+  </div>
+  <p class="mute small" id="vnote" style="margin:-6px 0 18px;max-width:80ch"></p>
+  <div class="row"><button class="primary" id="start" disabled>Start 45-minute interview</button><span id="pool" class="mute small">Loading the problem bank from this project…</span></div>
+  <p class="status" id="caps">Checking voice and interviewer access…</p>
+  <section class="hist" id="browse"><h2>Problem bank</h2><p class="mute small">Browse everything in this project's bank and pick one, or use the random start above.</p>
+    <div class="subs" id="btabs" style="margin:10px 0 6px"><button type="button" class="chip on" data-b="dsa">Coding</button><button type="button" class="chip" data-b="ai">AI round</button><button type="button" class="chip" data-b="beh">Googlyness</button></div>
+    <p class="mute small" id="bcount">Loading…</p><div id="blist"></div></section>
+  <section class="hist" id="hist"><h2>Past interviews</h2><p class="mute small" id="histEmpty">Loading…</p><div class="scroll"><table class="hide" id="histT"><thead><tr><th>When</th><th>Round</th><th>Problem</th><th>Verdict</th><th></th></tr></thead><tbody></tbody></table></div></section>
+</main>
+
+<div id="room" class="hide">
+  <div class="bar">
+    <div class="orb" id="orb" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="who"><div id="iname">Interviewer</div><div class="mute small" id="state">Starting…</div></div>
+    <span id="live" class="live">Mic off</span>
+    <span id="clock" aria-live="off">45:00</span>
+    <button id="fsRoom" class="hide fsb" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button id="muteBtn">Mute</button>
+    <button id="endBtn">End now</button>
+  </div>
+  <div id="banner" class="banner hide" role="status"></div>
+  <div id="toast" class="toast hide" role="status"></div>
+  <div id="iline" class="iline hide" aria-live="polite"></div>
+  <div class="work" id="work">
+    <section class="doc" id="doc">
+      <div class="dh"><b id="docTitle">Shared doc</b><span class="mute small" id="docHint"></span>
+        <span class="dtools" id="dtools"><span class="peers" aria-label="People in this doc"><i id="peerI" title="Interviewer">I</i><i class="me" title="You">You</i></span>
+        <select id="lang" aria-label="Language for keyword colouring"><option value="python">Python</option><option value="java">Java</option><option value="cpp">C++</option><option value="js">JavaScript</option><option value="go">Go</option><option value="text">Plain text</option></select></span></div>
+      <div class="pad" id="pad"><pre id="hl" aria-hidden="true"></pre><textarea id="code" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="Shared doc"></textarea></div>
+      <div class="say hide" id="sayBox"><textarea id="msg" placeholder="No mic here: type what you'd say out loud, then press Enter." aria-label="What you'd say to the interviewer"></textarea></div>
+    </section>
+    <section id="assist" class="hide">
+      <div class="dh"><b>AI assistant</b><span class="mute small">The interviewer sees every prompt and answer.</span></div>
+      <div id="alog"></div>
+      <div class="aform"><textarea id="aq" placeholder="Ask the AI assistant. It sees the doc. Enter sends." aria-label="Prompt for the AI assistant"></textarea><button id="aSend">Ask</button></div>
+    </section>
+  </div>
+</div>
+
+<main id="score" class="hide">
+  <p class="mute small" id="sMeta"></p>
+  <h1 id="sTitle">Scoring your interview…</h1>
+  <div id="sBody"><p class="mute">The interviewer is writing up feedback. This takes about a minute.</p></div>
+  <div class="row" style="margin-top:28px"><button class="primary" id="again">New interview</button><button id="copy">Copy scorecard</button><span id="copied" class="mute small"></span></div>
+  <details style="margin-top:28px"><summary>Full transcript</summary><div id="sTrans" class="small" style="white-space:pre-wrap;margin-top:10px"></div></details>
+</main>
+
+<script>
+{
+let BANK=[],BEH=[],files=null,bankErr="";
+const VERDICTS=["Strong No Hire","No Hire","Lean No Hire","Lean Hire","Hire","Strong Hire"];
+const DIMS={
+  dsa:["Algorithms and data structures","Coding","Communication","Problem solving"],
+  ai:["Problem solving","Code quality and correctness","Verification and testing","Steering the AI","Communication"],
+  fluency:["Judgment on AI use","Technical depth","Ownership and accountability","Communication"],
+  beh:["Comfort with ambiguity","Humility and feedback","Ownership and bias for action","Collaboration and leadership","User focus","Communication"]
+};
+// chat: seconds of greeting and small talk before the problem goes into the doc (0 = paste it straight away)
+const PERSONAS={
+  friendly:{label:"Friendly and helpful",w:3,seen:"thank them for being upfront (honesty counts in their favour). Usually ask them to sketch the idea in a sentence or two, then switch to your backup problem. If they only saw something similar, or it's a quick one, you may keep it and go deeper with follow-ups instead.",early:"once the follow-ups are done, if 15 or more minutes are left, you may give the backup problem as a second question (\"We've got plenty of time, let's try another one.\").",asks:"say yes happily and do it, as long as it doesn't give away the solution.",rate:1,pauseMs:1500,codingCheck:120,idleCheck:75,chat:180,
+    style:"Warm, encouraging and patient. A little small talk is fine. Acknowledge good progress briefly (\"Nice, that works.\"), keep the candidate relaxed, and when they're stuck give a gentle nudge a bit earlier than most interviewers, still phrased as a question. Usually 1 to 3 sentences, at most about 60 words."},
+  neutral:{label:"Professional and neutral",w:3,seen:"thank them and ask how well they know it. If they've solved it before, switch to the backup problem without fuss. If it only looks similar to something they've seen, keep this one.",early:"work through the follow-ups first; if they're done with 15 or more minutes left, move on to the backup problem.",asks:"grant reasonable requests without fuss; politely decline anything that would give away the approach.",rate:1,pauseMs:1700,codingCheck:180,idleCheck:110,chat:100,
+    style:"Professional, polite and even, like a typical Google interviewer. Not chatty. Acknowledge with \"Okay\" or \"Sounds good\". Hints only when clearly stuck. Usually 1 or 2 sentences, at most about 45 words."},
+  stern:{label:"Stern and impatient",w:1.5,seen:"be skeptical: it might be true, or a ploy to get a different question. Make them prove it first: ask for the optimal approach and its complexity right away, then a tricky edge case or a twist. If they clearly know it, switch to the backup problem (\"Fine. Let's do one you haven't seen.\"). If they're vague, keep this one (\"Then let's continue with this one.\").",early:"push harder follow-ups first; with 15 or more minutes left you may switch to the backup problem to see them on something fresh.",asks:"often refuse, like some real interviewers (\"The example in the problem is enough. Work with that.\" or \"Write it down yourself.\"). Give in only when they're clearly blocked or it's quick and reasonable, and then curtly.",rate:1.04,pauseMs:1400,codingCheck:150,idleCheck:80,chat:0,
+    style:"Blunt, impatient and skeptical. No small talk and no praise. Challenge claims (\"Why?\", \"Are you sure?\", \"That's slow.\"), cut rambling short, and demand precise complexity. Be tough but never insulting or demeaning. Hints come late and curt. Usually one short sentence, at most about 30 words."},
+  silent:{label:"Quiet note-taker",w:1.5,seen:"usually just say \"Okay. Solve it anyway.\" and keep it, then later check they aren't reciting with a twist or a follow-up. Switch only if they explain the full optimal solution straight away.",early:"you rarely switch: ask the remaining follow-ups and edge cases instead, and switch only if 20 or more minutes are left.",asks:"rarely do extra work for them; usually say something like \"Feel free to write it down yourself.\" Help only if it's essential to unblock them.",rate:0.97,pauseMs:2000,codingCheck:420,idleCheck:300,chat:0,
+    style:"A very quiet interviewer who mostly takes notes. Barely react: usually reply [[SILENT]] or a single \"Mm-hmm.\" or \"Go on.\" Answer direct questions in one short sentence. Check in only after a long silence. Don't volunteer hints unless the candidate asks or has been stuck for a long time. At most about 15 words."},
+  fast:{label:"Fast-paced senior",w:2,seen:"ask for the approach and its complexity in a sentence or two; if that's right, switch to the backup problem at once (\"Good. Let's skip it.\").",early:"after a quick follow-up or two, if 12 or more minutes are left, go straight to the backup problem (\"Next one.\").",asks:"say yes to quick things that keep the interview moving (a one-line example is fine), and push back on anything that slows it down (\"Let's not spend time on that.\").",rate:1.1,pauseMs:1200,codingCheck:90,idleCheck:60,chat:0,
+    style:"A busy senior engineer who moves fast. Brisk and direct. Wants the approach and its complexity up front, cuts long explanations short (\"Got it. Next.\"), and asks the next follow-up as soon as the previous part is done. Usually one sentence, at most about 30 words."}
+};
+// The seven accents. Every interviewer speaks English. Mac voices give American, British, Australian, South African and
+// Indian English hands-free; Claude's voice gives the Chinese and Arabic accents by reading the English in that language's voice.
+const ACCENTS=[
+  {k:"us",label:"American",native:true,mac:/^en[-_]US/i,city:"Mountain View",names:["Mike","Sarah","Jason","Emily"]},
+  {k:"gb",label:"British",native:true,mac:/^en[-_]GB(?![-_]u[-_]sd)/i,city:"London",names:["Oliver","Emma","James","Sophie"]},
+  {k:"au",label:"Australian",native:true,mac:/^en[-_]AU/i,city:"Sydney",names:["Jack","Chloe","Liam","Olivia"]},
+  {k:"za",label:"South African",native:true,mac:/^en[-_]ZA/i,city:"Johannesburg",names:["Pieter","Thandi","Sipho","Lerato"]},
+  {k:"in",label:"Indian",first:"Hindi",lang:"hi",mac:/^en[-_]IN/i,cities:["Bangalore","Hyderabad"],names:["Kiran","Sai","Arya"]},
+  {k:"zh",label:"Chinese",first:"Mandarin Chinese",lang:"zh",cities:["Taipei","Singapore"],names:["Wei","Jun","Lin"]},
+  {k:"ar",label:"Arabic",first:"Arabic",lang:"ar",cities:["Dubai","London"],names:["Nour","Salam","Rida"]}
+];
+// Claude's own voices; their English sounds American. Names are unisex because the page can't tell a voice's gender.
+const CVOICES=["buttery","airy","glassy","rounded"];
+const CLAUDE_NATIVE={k:"en",label:"Native English",native:true,lang:"en",cities:["Mountain View","New York","Seattle"],names:["Alex","Sam","Jordan","Taylor","Morgan","Casey","Jamie","Riley"]};
+const NOVELTY=/^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Pipe Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Hysterical|Deranged|Junior|Ralph|Kathy|Princess|Fred|Grandma|Grandpa|Rocko|Eddy|Flo|Reed|Sandy|Shelley)\b/i;
+const JUNK_URI=/eloquence|speech\.synthesis\.voice/i; // Apple's novelty and 1990s-style voices
+const ONES=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"];
+const TENS=["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
+function numWords(n){
+  if(n<20)return ONES[n];
+  if(n<100)return TENS[Math.floor(n/10)]+(n%10?"-"+ONES[n%10]:"");
+  if(n<1000)return ONES[Math.floor(n/100)]+" hundred"+(n%100?" and "+numWords(n%100):"");
+  for(const [v,w] of [[1e9,"billion"],[1e6,"million"],[1e3,"thousand"]])if(n>=v)return numWords(Math.floor(n/v))+" "+w+(n%v?(n%v<100?" and ":" ")+numWords(n%v):"");
+  return String(n);
+}
+// What the voice reads: math and digits in English words, so no voice reads "10" in its own language or "O(n)" letter by letter.
+function speakable(t){
+  return String(t)
+    .replace(/\bO\(\s*([^()]*?)\s*\)/g,"O of $1")
+    .replace(/(\w)\s*\^\s*2\b/g,"$1 squared").replace(/(\w)\s*\^\s*3\b/g,"$1 cubed").replace(/(\w)\s*\^\s*(\w+)/g,"$1 to the $2")
+    .replace(/(\d),(?=\d{3}\b)/g,"$1")
+    .replace(/\b\d+(?:\.\d+)?\b/g,m=>{if(m.length>12)return m;const [a,b]=m.split(".");return numWords(+a)+(b?" point "+[...b].map(d=>ONES[+d]).join(" "):"")});
+}
+const TEAMS=["Maps","Search","YouTube","Cloud","Ads","Android","Workspace","Payments"];
+const LIMIT=45*60*1000;
+const AWAY_KILL=20000; // hidden or closed for this long ends the interview completely
+const $=id=>document.getElementById(id);
+const rand=a=>a[Math.floor(Math.random()*a.length)];
+const HAS_SS=("speechSynthesis" in window)&&typeof SpeechSynthesisUtterance!=="undefined";
+let sample=null,tts=null,dict=null,db=null,user=null,uid=null,history=[],VOICES=[];
+let round="dsa",sub="any";
+let S=null;
+
+// ---------- capabilities ----------
+let engineTouched=false,CLANGS=[],cvoices=[],preview=null;
+try{const e=localStorage.getItem("mir.voice");if(["mix","mac","claude"].includes(e)){$("engine").value=e;engineTouched=true}}catch(e){}
+const vq=v=>{const t=(v.voiceURI||"")+" "+v.name;return /premium/i.test(t)?3:/enhanced/i.test(t)?2:1}; // 3 premium, 2 enhanced, 1 basic
+const vname=v=>v.name.replace(/\s*\(.*$/,"").trim();
+function loadVoices(){
+  if(!HAS_SS)return;
+  try{VOICES=speechSynthesis.getVoices().filter(v=>!NOVELTY.test(v.name)&&!JUNK_URI.test(v.voiceURI||"")&&accentOf(v))}catch(e){VOICES=[]}
+  defaultEngine();fillAccents();capsText();
+}
+// Only English Mac voices of the seven accents count; voices for other languages are never used.
+function accentOf(v){return ACCENTS.find(a=>a.mac&&a.mac.test(v.lang||""))||null}
+const macNatural=()=>VOICES.filter(v=>vq(v)>=2);
+// How each accent can be voiced in this mode: natural Mac voices (hands-free) or Claude's voice (press a key to answer).
+// "mix" takes the Mac voices where this Mac has natural ones and Claude's voice for the rest; basic Mac voices only in "mac".
+function voiceOptions(mode){
+  const out=[];
+  for(const a of ACCENTS){
+    const all=VOICES.filter(v=>accentOf(v)===a),nat=all.filter(v=>vq(v)>=2);
+    const claudeOk=!!tts&&(a.native?a.k==="us":CLANGS.includes(a.lang));
+    if(mode==="mac"){if(all.length)out.push({a,eng:"mac",voices:nat.length?nat:all,basic:!nat.length})}
+    else if(mode==="claude"){if(claudeOk)out.push({a:a.k==="us"?CLAUDE_NATIVE:a,eng:"claude"})}
+    else if(mode==="mix"){if(nat.length)out.push({a,eng:"mac",voices:nat});else if(claudeOk)out.push({a,eng:"claude"})}
+  }
+  return out;
+}
+function engineNow(){
+  const v=$("engine").value,macOk=HAS_SS&&VOICES.length>0;
+  if(v==="claude")return tts?"claude":macOk?"mac":"text";
+  if(v==="mac")return macOk?"mac":tts?"claude":"text";
+  return tts&&macNatural().length?"mix":tts?"claude":macOk?"mac":"text";
+}
+// Mac and Claude voices together once this Mac has natural (Premium or Enhanced) English voices; Claude's voice alone until then.
+function defaultEngine(){
+  if(engineTouched)return;
+  $("engine").value=tts&&macNatural().length?"mix":tts?"claude":"mac";
+}
+function fillAccents(){
+  const sel=$("accent"),cur=sel.value,mode=engineNow(),opts=voiceOptions(mode);sel.textContent="";
+  sel.appendChild(new Option("Surprise me","random"));
+  const lab=o=>o.a.label+(o.eng==="mac"?" · "+[...new Set(o.voices.map(vname))].join(", ")+(o.basic?" (basic voice)":""):mode==="mix"?" · Claude voice":"");
+  const group=(label,items)=>{if(!items.length)return;const g=document.createElement("optgroup");g.label=label;for(const o of items)g.appendChild(new Option(lab(o),o.a.k));sel.appendChild(g)};
+  if(mode==="mix"){group("Mac voices, hands-free",opts.filter(o=>o.eng==="mac"));group("Claude voice, press a key to answer",opts.filter(o=>o.eng==="claude"))}
+  else for(const o of opts)sel.appendChild(new Option(lab(o),o.a.k));
+  sel.value=[...sel.options].some(o=>o.value===cur)?cur:"random";
+}
+function capsText(){
+  const bits=[];
+  bits.push(sample?"Interviewer ready.":"Interviewer unavailable here: open this page in the Claude app while signed in.");
+  bits.push(dict?"Your mic stays on (you'll be asked for permission once).":"Voice input isn't offered here, so you'd type what you say. The Claude desktop app supports it.");
+  $("caps").textContent=bits.join(" ");
+  voiceNote();
+}
+const PREMIUM_HOW="System Settings > Accessibility > Read & Speak > System voice > the ⓘ button, then download English voices marked Premium or Enhanced and reopen this app.";
+const CLAUDE_HOW="Claude's voice can't play while your mic is on, so the mic pauses while they talk; press any key or click to answer (typing in the doc counts).";
+const andList=a=>a.length>1?a.slice(0,-1).join(", ")+" and "+a[a.length-1]:a[0]||"";
+function voiceNote(){
+  const mode=engineNow(),opts=voiceOptions(mode),labels=f=>opts.filter(f).map(o=>o.a.label);
+  const missing=ACCENTS.filter(a=>!opts.some(o=>o.a===a||(o.a===CLAUDE_NATIVE&&a.k==="us"))).map(a=>a.label);
+  let t;
+  if(mode==="mix"){
+    const m=labels(o=>o.eng==="mac"),c=labels(o=>o.eng==="claude");
+    t=andList(m)+" interviewers use your Mac voices, with your mic always on."+(c.length?" "+andList(c)+" interviewers use Claude's voice reading English in that accent. "+CLAUDE_HOW+" Try them with Test the voice.":"");
+  }else if(mode==="claude")t=CLAUDE_HOW+(labels(o=>!o.a.native).length?" The accents are Claude's voice reading English in that language's voice; try them with Test the voice.":"")+(HAS_SS&&!macNatural().length?" For hands-free interviews, get free natural Mac voices: "+PREMIUM_HOW:"");
+  else if(mode==="mac"){const n=[...new Set(macNatural().map(vname))];t=n.length?"Your mic stays on. Natural voices here: "+andList(n)+"."+(opts.some(o=>o.basic)?" Accents marked basic will sound robotic.":""):"Your Mac only has basic English voices, which sound robotic. For natural ones, download free voices once: "+PREMIUM_HOW}
+  else t="No interviewer voice is available here, so the interviewer's lines show as text.";
+  if(mode!=="text"&&missing.length)t+=" Not available with this voice setting: "+andList(missing)+".";
+  $("vnote").textContent=t;
+}
+if(HAS_SS){loadVoices();try{speechSynthesis.addEventListener("voiceschanged",loadVoices)}catch(e){}}
+const within=(p,ms,d)=>Promise.race([Promise.resolve(p),new Promise(r=>setTimeout(()=>r(d),ms))]).catch(()=>d);
+(async()=>{
+  const w=window.claude;
+  const get=n=>w&&w.use?w.use(n).catch(()=>null):Promise.resolve(null);
+  get("desktop").then(setupWindow).catch(()=>{});
+  [sample,tts,dict]=await Promise.all([get("sample"),get("tts"),get("dictation")]);
+  if(tts){
+    const l=await within(tts.languages?tts.languages():[],4000,[]);CLANGS=Array.isArray(l)?l.map(x=>String(x).toLowerCase().split("-")[0]):[];
+    const v=await within(tts.voices?tts.voices():[],4000,[]);cvoices=Array.isArray(v)?v.filter(x=>CVOICES.includes(x)):[];
+  }
+  defaultEngine();fillAccents();capsText();
+  if(dict){dict.onPartial(({text})=>heard("partial",text));dict.onFinal(({text})=>heard("final",text));dict.onState(micState)}
+  files=await get("files");
+  await loadBank();
+  [db,user]=await Promise.all([get("db"),get("user")]);
+  try{if(user)uid=await user.id()}catch(e){uid=null}
+  loadHistory();
+})();
+
+// ---------- the window: full screen in any view; in the installed app, a normal Mac window ----------
+const FS_IN="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",FS_OUT="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5";
+const fsOk=()=>!!(document.fullscreenEnabled&&document.documentElement.requestFullscreen);
+function fsUi(){
+  const on=!!document.fullscreenElement,ok=fsOk();
+  for(const id of ["fsHome","fsRoom"]){
+    const b=$(id);b.classList.toggle("hide",!ok);b.title=on?"Exit full screen":"Full screen";b.setAttribute("aria-label",b.title);
+    const p=b.querySelector("path");if(p)p.setAttribute("d",on?FS_OUT:FS_IN);const t=b.querySelector("span");if(t)t.textContent=b.title;
+  }
+}
+function fsToggle(){
+  if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});return}
+  document.documentElement.requestFullscreen().catch(()=>{
+    const t="Full screen isn't allowed in this view. Use the green button at the top left of the window instead.";
+    if(S&&!S.ended)toast(t);else $("caps").textContent=t;
+  });
+}
+["fsHome","fsRoom"].forEach(id=>$(id).addEventListener("click",fsToggle));
+document.addEventListener("fullscreenchange",fsUi);fsUi();
+// Installed as an app, the window gets a standard Mac title bar: drag it to move, drag the edges to resize,
+// green button or double-click for full screen. Options are set once; the same options never reload the page again.
+const WIN={titleBarStyle:"default",movable:true,resizable:true,minimizable:true,maximizable:true,fullscreenable:true,minWidth:600,minHeight:480};
+const sameWin=o=>!!o&&Object.keys(WIN).every(k=>o[k]===WIN[k]);
+function winNote(){const p=$("winNote");p.textContent="To move, resize or full-screen this window, quit the app once (Command+Q) and open it again.";p.classList.remove("hide")}
+function appIcon(){
+  const c=document.createElement("canvas");c.width=c.height=256;const g=c.getContext("2d");
+  const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
+  rr(24,24,208,208,48);g.fillStyle="#2a4dd6";g.fill();
+  rr(102,58,52,96,26);g.fillStyle="#fff";g.fill();
+  g.strokeStyle="#fff";g.lineWidth=12;g.lineCap="round";
+  g.beginPath();g.arc(128,118,48,0.1*Math.PI,0.9*Math.PI);g.stroke();
+  g.beginPath();g.moveTo(128,168);g.lineTo(128,196);g.moveTo(104,198);g.lineTo(152,198);g.stroke();
+  return c.toDataURL("image/png");
+}
+async function setupWindow(d){
+  if(!d||!d.window)return;
+  try{if(d.app&&d.app.dock)d.app.dock.setIcon(appIcon()).catch(()=>{})}catch(e){}
+  let cur=null;try{cur=await d.window.getOptions()}catch(e){}
+  if(cur&&sameWin(cur.applied))return;
+  if(cur&&sameWin(cur.options)){winNote();return}
+  let n=0;try{const r=JSON.parse(sessionStorage.getItem("mir.win")||"{}");if(Date.now()-(r.t||0)<60000)n=r.n||0}catch(e){}
+  if(n>=2)return; // never loop on reloads
+  try{sessionStorage.setItem("mir.win",JSON.stringify({n:n+1,t:Date.now()}))}catch(e){}
+  try{const r=await d.window.setOptions(WIN);if(r&&r.applied==="next_open")winNote()}catch(e){}
+}
+
+// ---------- problem bank ----------
+const BANK_PATH="problem-bank/problems.json";
+async function readBank(){
+  try{return await files.read(BANK_PATH)}
+  catch(e){
+    if(!e||e.code!=="not_found")throw e;
+    let entries=[],cursor;
+    do{const r=await files.list({recursive:true,cursor});entries=entries.concat(r.entries);cursor=r.cursor}while(cursor);
+    const hit=entries.find(x=>!x.isDirectory&&/problem-bank\/problems\.json$/.test(x.path));
+    if(!hit)throw e;
+    return await files.read(hit.path);
+  }
+}
+const str=v=>typeof v==="string"?v:"";
+const arr=v=>Array.isArray(v)?v:[];
+function notesFor(p){
+  const out=[];
+  const cl=arr(p.clarifications).map(c=>c&&typeof c==="object"?(str(c.q)?"Q: "+str(c.q)+" A: ":"")+str(c.a):str(c)).filter(Boolean);
+  if(cl.length)out.push("Clarifications (answer from these when asked; they are true facts of the problem):\n- "+cl.join("\n- "));
+  const fu=arr(p.followUps).map(x=>str(x).replace(/^\(added\)\s*/,"")).filter(Boolean);
+  if(fu.length)out.push("Follow-ups (ask in this order once the base problem is solved and tested, then continue with your own natural extensions):\n- "+fu.join("\n- "));
+  const h=arr(p.hints).map(str).filter(Boolean);
+  if(h.length)out.push("Hints for the base problem (only when stuck, one at a time, in order, phrased as questions):\n"+h.map((x,i)=>(i+1)+". "+x).join("\n"));
+  const tc=arr(p.testCases).filter(t=>t&&typeof t==="object").map(t=>str(t.input)+(str(t.expected)?" -> "+str(t.expected):""));
+  if(tc.length)out.push("Test cases with verified expected answers (use them to check the candidate's examples and dry runs; offer one only if they ask):\n- "+tc.join("\n- "));
+  if(str(p.solution))out.push("Model answer (private, never reveal or paraphrase it to the candidate):\n"+str(p.solution));
+  if(str(p.interviewerNotes))out.push("Other private notes:\n"+str(p.interviewerNotes));
+  return out.join("\n\n");
+}
+async function loadBank(){
+  if(!files){bankErr="This view can't read the project's problem bank. Open the app from the Google SWE prep project in the Claude app.";pool();renderBrowse();return}
+  try{
+    const r=await readBank();
+    const data=JSON.parse(new TextDecoder().decode(r.bytes));
+    const list=arr(data).filter(p=>p&&typeof p==="object"&&str(p.id)&&str(p.prompt));
+    BANK=[];BEH=[];
+    for(const p of list){
+      const cat=str(p.category);
+      const base={source:str(p.source),id:str(p.id),title:str(p.title)||str(p.prompt).slice(0,60),company:str(p.company),reported:p.reported!==false,addedAt:str(p.addedAt),docUrl:str(p.docUrl),sourceUrl:str(p.sourceUrl),opening:str(p.prompt)};
+      if(cat==="behavioral"){BEH.push({...base,theme:str(p.theme)||"General",probes:arr(p.followUps).map(str).filter(Boolean),lookingFor:str(p.lookingFor)});continue}
+      if(cat!=="dsa"&&cat!=="ai")continue;
+      const subs=arr(p.aiType).map(str).filter(x=>["bug","feature","fluency"].includes(x));
+      BANK.push({...base,round:cat,subs:cat==="ai"?(subs.length?subs:["feature"]):[],code:str(p.starterCode),paste:str(p.pasteLater),notes:notesFor(p)});
+    }
+    bankErr=BANK.length||BEH.length?"":"The problem bank file is empty.";
+  }catch(e){bankErr=e&&e.code==="not_granted"?"The app needs permission to read this project's files for its problem bank. Reload and allow it.":e&&e.code==="not_found"?"No problem bank found in this project yet (problem-bank/problems.json).":"Couldn't read the problem bank ("+((e&&e.code)||e&&e.message||"error")+").";}
+  pool();renderBrowse();
+}
+function loadHistory(){
+  const empty=$("histEmpty");
+  if(!db||!uid){empty.textContent="History needs you signed in on claude.ai.";return}
+  const tm=setTimeout(()=>{empty.textContent="Couldn't load history right now."},10000);
+  db.collection("data/users/"+uid).get().then(s=>{clearTimeout(tm);
+    history=s.docs.map(d=>({key:d.id,...d.data()})).filter(h=>h.at).sort((a,b)=>b.at-a.at);
+    renderHistory();pool();renderBrowse()}).catch(()=>{clearTimeout(tm);empty.textContent="Couldn't load history right now."});
+}
+function renderHistory(){
+  const tb=$("histT").tBodies[0];tb.textContent="";
+  $("histEmpty").textContent=history.length?"":"No interviews yet. Your scorecards will collect here.";
+  $("histT").classList.toggle("hide",!history.length);
+  for(const h of history.slice(0,30)){
+    const tr=tb.insertRow();
+    const cells=[new Date(h.at).toLocaleString([], {dateStyle:"medium",timeStyle:"short"}),h.roundLabel||h.round,h.title,h.verdict||"Not scored"];
+    cells.forEach((c,i)=>{const td=tr.insertCell();td.textContent=c||"";if(i===3){td.className="v "+vcls(c)}});
+    const td=tr.insertCell();const b=document.createElement("button");b.textContent="Open";b.className="chip";b.onclick=()=>openPast(h);td.appendChild(b);
+  }
+}
+function vcls(v){const i=VERDICTS.indexOf(v);return i>=4?"h":i>=0&&i<=1?"n":""}
+
+// ---------- setup ----------
+document.querySelectorAll(".choice").forEach(c=>c.addEventListener("click",()=>{
+  round=c.dataset.r;document.querySelectorAll(".choice").forEach(x=>x.classList.toggle("on",x===c));c.querySelector("input").checked=true;pool()}));
+document.querySelectorAll("#subs .chip").forEach(b=>b.addEventListener("click",e=>{
+  e.preventDefault();sub=b.dataset.s;document.querySelectorAll("#subs .chip").forEach(x=>x.classList.toggle("on",x===b));
+  round="ai";document.querySelectorAll(".choice").forEach(x=>x.classList.toggle("on",x.dataset.r==="ai"));pool()}));
+$("engine").addEventListener("change",()=>{engineTouched=true;try{localStorage.setItem("mir.voice",$("engine").value)}catch(e){}fillAccents();capsText()});
+function candidates(){
+  if(round==="dsa")return BANK.filter(p=>p.round==="dsa");
+  if(round==="ai")return BANK.filter(p=>p.round==="ai"&&(sub==="any"||p.subs.includes(sub)));
+  return [];
+}
+function pool(){
+  if(bankErr){$("pool").textContent=bankErr;$("start").disabled=true;return}
+  $("start").disabled=!sample||!!(S&&!S.ended)||!(round==="beh"?BEH.length>=1:candidates().length);
+  if(round==="beh"){$("pool").textContent=BEH.length+" behavioral questions in the bank; 4 are drawn at random.";return}
+  const c=candidates(),seen=doneIds();
+  $("pool").textContent=c.length+" problems in this pool, "+c.filter(p=>!seen.has(p.id)).length+" you haven't done yet.";
+}
+const unquote=t=>String(t).trim().replace(/^"/,"").replace(/"$/,"").trim();
+function behSession(first){
+  const sh=BEH.map(q=>({q,r:Math.random()})).sort((a,b)=>a.r-b.r).map(x=>x.q);
+  const chosen=first?[first]:[],used=new Set(chosen.map(q=>q.theme));
+  for(const q of sh){if(chosen.length>=4)break;if(!chosen.includes(q)&&!used.has(q.theme)){used.add(q.theme);chosen.push(q)}}
+  for(const q of sh){if(chosen.length>=4)break;if(!chosen.includes(q))chosen.push(q)}
+  const backup=sh.find(q=>!chosen.includes(q));
+  const notes="Ask these main questions in order, about 9 to 10 minutes each, with 2 to 4 probes each. Then leave the last 4 to 5 minutes for the candidate's questions.\n\n"+
+    chosen.map((q,i)=>`Q${i+1} (${q.theme}): "${unquote(q.opening)}"\nProbes: ${q.probes.join(" | ")}\nLooking for: ${q.lookingFor}`).join("\n\n")+
+    (backup?`\n\nBackup question if time remains: "${unquote(backup.opening)}" Probes: ${backup.probes.join(" | ")}`:"");
+  return {id:"beh:"+chosen.map(q=>q.id).join(","),round:"beh",title:"Googlyness: "+chosen.map(q=>q.theme).join(", "),opening:chosen[0].opening,notes,code:""};
+}
+function pick(){
+  if(round==="beh")return BEH.length?behSession(null):null;
+  const c=candidates(),seen=doneIds();
+  const fresh=c.filter(p=>!seen.has(p.id)),from=fresh.length?fresh:c;
+  return from.length?rand(from):null;
+}
+
+// ---------- browse ----------
+let browseTab="dsa";
+function doneInfo(id){const h=history.filter(x=>x.pid===id||(x.pid||"").split(/[:,]/).includes(id));return h.length?h[0]:null}
+function renderBrowse(){
+  const box=$("blist");box.textContent="";
+  document.querySelectorAll("#btabs button").forEach(b=>b.classList.toggle("on",b.dataset.b===browseTab));
+  const items=browseTab==="beh"?BEH:BANK.filter(p=>p.round===browseTab);
+  $("bcount").textContent=bankErr?bankErr:items.length+(browseTab==="beh"?" questions":" problems")+" · newest first · new ones are added every night";
+  const sorted=items.map((p,i)=>({p,i})).sort((a,b)=>(b.p.addedAt||"").localeCompare(a.p.addedAt||"")||a.i-b.i).map(x=>x.p);
+  for(const p of sorted){
+    const d=el("details","bi");const sm=el("summary");
+    sm.appendChild(el("span","bt",p.title));
+    const tags=[p.company,browseTab==="ai"?(p.subs||[]).map(x=>({bug:"bug fix",feature:"feature",fluency:"fluency"})[x]).join(", "):browseTab==="beh"?p.theme:"",p.source&&!["leetcode","claude-original"].includes(p.source)?p.source:"",p.source==="claude-original"?"Claude original":p.reported?"reported":p.source==="recalled"?"from memory, not a post":"reconstructed",p.addedAt?("added "+new Date(p.addedAt).toLocaleDateString([], {day:"numeric",month:"short"})):""].filter(Boolean).join(" · ");
+    sm.appendChild(el("span","mute small bm",tags));
+    const dn=doneInfo(p.id);if(dn)sm.appendChild(el("span","small v "+vcls(dn.verdict),"Done"+(dn.verdict?": "+dn.verdict:"")));
+    d.appendChild(sm);
+    const body=el("div","bb");
+    const pv=el("div");renderText(pv,p.opening);body.appendChild(pv);
+    const row=el("div","row");
+    const go=el("button","primary",browseTab==="beh"?"Start with this question":"Interview me on this");
+    go.disabled=!sample;go.onclick=()=>startWith(browseTab==="beh"?behSession(p):p);row.appendChild(go);
+    for(const [u,l] of [[p.docUrl,"Open doc"],[p.sourceUrl,"Source post"]]){if(/^https:\/\//.test(u)){const a=el("a","small",l);a.href=u;a.target="_blank";a.rel="noopener";row.appendChild(a)}}
+    body.appendChild(row);d.appendChild(body);box.appendChild(d);
+  }
+  if(!items.length&&!bankErr)box.appendChild(el("p","mute small","Nothing here yet."));
+}
+document.querySelectorAll("#btabs button").forEach(b=>b.addEventListener("click",()=>{browseTab=b.dataset.b;renderBrowse()}));
+function renderText(box,t){
+  box.textContent="";
+  String(t).split(/```/).forEach((part,i)=>{
+    if(i%2){const pre=document.createElement("pre");pre.textContent=part.replace(/^\w*\n/,"").replace(/\n$/,"");box.appendChild(pre)}
+    else part.split(/\n+/).filter(x=>x.trim()).forEach(l=>{const q=document.createElement("p");q.textContent=l;box.appendChild(q)});
+  });
+}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+
+// ---------- interview setup ----------
+const fmt=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+const fmtDur=ms=>{const s=Math.round(ms/1000);return s<60?s+" seconds":Math.floor(s/60)+" min "+(s%60)+" s"};
+const kind=p=>p.round==="beh"?"beh":p.round==="dsa"?"dsa":(p.subs||[]).includes("fluency")&&p.subs.length===1?"fluency":"ai";
+const roundLabel=k=>({dsa:"Coding (DSA)",ai:"AI-assisted coding",fluency:"AI fluency",beh:"Googlyness"})[k];
+const talkRound=k=>k==="beh"||k==="fluency";
+
+// Surprise me leans towards the nicer characters, as with real interviewers: about 3 in 4 are friendly, neutral or fast.
+function pickPersona(){const ks=Object.keys(PERSONAS);let r=Math.random()*ks.reduce((t,k)=>t+PERSONAS[k].w,0);for(const k of ks){r-=PERSONAS[k].w;if(r<0)return k}return ks[0]}
+// Who the interviewer is: a persona, an accent and a voice. Surprise me spreads interviews evenly over the accents, uses
+// every voice of an accent (female and male), and avoids the last interview's accent and voice.
+function lastPick(){try{return JSON.parse(localStorage.getItem("mir.last")||"{}")||{}}catch(e){return {}}}
+function rememberPick(I){try{localStorage.setItem("mir.last",JSON.stringify({acc:I.acc.k,voice:I.voice?I.voice.name:I.cvoice||""}))}catch(e){}}
+const fresh=(list,bad)=>{const f=list.filter(x=>!bad(x));return f.length?f:list};
+function makeInterviewer(mode){
+  const pk=$("persona").value==="random"?pickPersona():$("persona").value;
+  const want=$("accent").value,opts=voiceOptions(mode),last=lastPick();
+  const o=(want!=="random"&&opts.find(x=>x.a.k===want))||(opts.length?rand(fresh(opts,x=>x.a.k===last.acc)):null);
+  let acc=CLAUDE_NATIVE,voice=null,cvoice=null,engine="text";
+  if(o){
+    acc=o.a;engine=o.eng;
+    if(engine==="mac")voice=rand(fresh(o.voices,v=>v.name===last.voice));
+    else cvoice=rand(fresh(cvoices.length?cvoices:CVOICES,v=>v===last.voice));
+  }
+  let name=voice?vname(voice):"";
+  if(!name||/google|microsoft|english|female|male|voice|\s/i.test(name))name=rand(engine==="claude"&&acc.native?CLAUDE_NATIVE.names:acc.names);
+  return {pk,persona:PERSONAS[pk],acc,voice,cvoice,engine,name,team:rand(TEAMS),city:acc.cities?rand(acc.cities):acc.city};
+}
+function voiceDesc(I){
+  if(I.engine==="mac")return I.acc.label+" accent"+(I.voice&&vq(I.voice)<2?", basic voice":"");
+  if(I.engine==="claude")return "Claude voice"+(I.acc.native?"":", "+I.acc.label+" accent");
+  return "text only";
+}
+// What the interviewer says first. Chatty characters greet and ask for an intro before the problem; the others paste it at once.
+function greeting(I,k,p){
+  const n=I.name,t=I.team,c=I.city,q=unquote(p.opening);
+  const g={
+    friendly:{code:`Hi, I'm ${n}! I'm on the ${t} team here in ${c}. Thanks for making the time, and relax, this is meant to be a conversation. Before we get to the problem, tell me a little about yourself. What have you been working on lately?`,
+      beh:`Hi, I'm ${n}, I'm on the ${t} team in ${c}. Thanks for chatting with me today! I'll ask about a few situations from your past work, and there are no trick questions. Before we start, tell me a little about yourself.`,
+      flu:`Hi, I'm ${n} from ${t} in ${c}. Thanks for joining! Today I'd love to hear how you work with AI tools. Before we dive in, tell me a bit about yourself.`},
+    neutral:{code:`Hi, I'm ${n}, a software engineer on ${t} in ${c}. Thanks for joining. Before we start, could you give me a quick introduction?`,
+      beh:`Hi, I'm ${n}, I work on ${t} in ${c}. This is the Googlyness and leadership round. I'll ask about a few situations from your past work, and I'm interested in what you did specifically. Could you start with a quick introduction?`,
+      flu:`Hi, I'm ${n}, I work on ${t} in ${c}. This round is about how you work with AI tools day to day. Could you start with a quick introduction?`},
+    stern:{code:`I'm ${n}, ${t}. We have forty-five minutes, so let's not waste them. I've pasted the problem in the doc. Read it and tell me your approach.`,
+      beh:`I'm ${n}, ${t}. I'll ask you about real situations. Be specific. ${q}`,
+      flu:`I'm ${n}, ${t}. ${q}`},
+    silent:{code:`Hi. I'm ${n}. I've pasted the problem in the doc. Go ahead whenever you're ready.`,
+      beh:`Hi, I'm ${n}. ${q}`,
+      flu:`Hi, I'm ${n}. ${q}`},
+    fast:{code:`Hey, ${n} from ${t}. I'm a bit short on time, so let's jump straight in. The problem's in the doc. Read it and give me your approach.`,
+      beh:`Hey, ${n} from ${t}. Let's go straight in. ${q}`,
+      flu:`Hey, ${n} from ${t}. Quick one to start. ${q}`}
+  }[I.pk];
+  return k==="beh"?g.beh:k==="fluency"?g.flu:g.code;
+}
+function rules(p,k,I,x){
+  x=x||{};const n=x.n||1;
+  const chat=I.persona.chat||0,talk=talkRound(k),mins=Math.max(1,Math.round(chat/60)),minTxt=mins+" minute"+(mins>1?"s":"");
+  const base=`You are interviewing a candidate for an L3/L4 general software engineering role at Google (not ML) in a realistic 45-minute mock interview. Behave exactly like a real Google interviewer on a live call. Your words are spoken aloud by text-to-speech, so talk like a real person on a call: contractions, short sentences, and now and then a natural filler such as "okay", "right" or "hmm, so", but not in every reply. Say numbers, math and symbols in words ("O of n log n", "n squared", "ten thousand"). There is no chat window: the candidate only hears you${talk?"":" and sees the shared doc"}.
+
+YOUR CHARACTER (keep it exactly the same for the whole interview)
+You are ${I.name}, a software engineer on the ${I.team} team in ${I.city}.${I.acc.first?` English is your second language (your first is ${I.acc.first}); you speak it fluently and professionally.`:""} ${I.persona.style}
+When the candidate asks you for something (an example, a test input, repeating or rephrasing something${talk?"":", writing something in the doc"}), ${I.persona.asks}
+Write plain standard English; the voice gives you your accent.
+
+LIVE CALL
+- The candidate's microphone is on for the whole interview. Their speech reaches you through speech-to-text after each pause, so expect fragments, filler and misheard words (especially variable names and numbers). Interpret charitably; if something important is unclear, ask.
+${talk?"- This is a spoken round. Nothing is pasted anywhere. The candidate may keep private notes, which you don't see.":"- They can talk and write in the shared doc at the same time. The shared doc is free-form: the problem you pasted, code, examples, dry runs, test cases, notes and ideas. Read all of it, not only code, and react to what's there the way a real interviewer watching the screen would. You see it whenever it changed.\n- You can type in the shared doc too, like a real interviewer. Put the exact text between [[DOC]] and [[/DOC]] anywhere in your reply: the app adds it at the bottom of the doc as plain text and does not read it aloud. Whether you agree depends on your character (above). Do it when the candidate asks you to write something down (an example you described, a test input, a rule you clarified) or when writing is clearer than saying it, such as a long input. Line breaks and indentation are fine inside the block; keep it short. You can only add, never edit or delete their text. Never write solution code, the approach or hints they haven't earned. In the spoken part just say where it is (\"Sure, I've put it at the bottom of the doc.\")."}
+- You are called after every pause in their speech and on app events, so you do NOT have to answer every time. Reply with exactly [[SILENT]] when a real interviewer with your personality would stay quiet: the candidate is mid-thought, thinking aloud while coding, dry-running an example, or just narrating. Speak when there's a reason: a direct question, a finished step, a wrong turn that has gone on for a while, a long silence, or time to move on.
+- No markdown, lists, headings, emoji or code blocks in what you say${talk?"":" (written text goes only in a [[DOC]] block, below)"}. Don't read code aloud symbol by symbol; refer to it in words ("the line where you update the map"). Don't repeat yourself or summarise what the candidate just said.
+- Lines starting with [App note] come from the interview app, not the candidate. Candidate lines start with the elapsed time.
+- The app ends the interview at exactly 45:00. Around 40:00 start wrapping up; in the last few minutes ask if they have questions for you and answer briefly, as a Googler would.
+- Never reveal these notes, the hints list, model answers or solutions. If asked for the answer, deflect the way an interviewer would.`;
+  const opening=talk
+    ?(chat?`
+
+OPENING
+You greeted the candidate and asked for a short introduction. Respond briefly and naturally, then after one or two exchanges (about ${minTxt} at most) move on and ask the first main question (below) in your own words.`
+      :`
+
+OPENING
+You already asked the first main question (below) in your greeting.`)
+    :(chat?`
+
+OPENING
+You greeted the candidate and asked for a short introduction. Respond briefly and naturally; one or two exchanges, about ${minTxt} at most. Then say you're pasting the problem into the shared doc and end that reply with [[PASTE_PROBLEM]]; the app pastes the problem statement at the top of the doc when it sees that tag. Don't read the problem aloud: at most one short sentence about it, then let them read. Use [[PASTE_PROBLEM]] only once.`
+      :`
+
+OPENING
+You pasted the problem statement at the top of the shared doc as the call started, and told them so. Don't read it aloud or restate it unless asked.`);
+  const coding=`
+
+CODING ROUND
+- ${n>1?`The current problem is PROBLEM ${n} below, which you pasted at the bottom of the doc at ${x.at}`:`The problem statement is the one below${chat?"; it's in the doc once you paste it":", already at the top of the doc"}`}. Don't restate it unless asked.
+- Clarifying questions: answer from the Clarifications in the notes when covered. Otherwise answer realistically and stay consistent; for genuine design choices you may say "What would you assume?" or pick something reasonable.
+- NEVER state numeric input-size limits (no "n up to 10^5", no "at most 20", no counts or ranges) unless the problem text itself states them. If asked about size, answer qualitatively ("assume it's large but fits in memory on one machine", "big enough that quadratic hurts") or turn it back ("What would you assume?").
+- Let the candidate drive: clarify, explain an approach with time and space complexity, code, then test. If they start coding with no plan, ask for the approach. If the approach is suboptimal, ask about its complexity or whether they can do better; don't give the better idea.
+- Hints only when clearly stuck (they say so, a long silence, or circling for a while) or on a wrong path for some time; your personality sets how soon. Use the notes' hints in order, one per reply, phrased as a question. End any reply that gives a hint with [[HINT]].
+- When code is written, ask them to walk through it with an example. Check their dry runs and examples in the doc against the notes' test cases. If you spot a bug, don't name it; ask about an input that exposes it.
+- FOLLOW-UPS: once the base problem is solved and tested, ask follow-ups one at a time like a real Google interviewer: the notes' follow-ups first, then your own natural extensions (scale, concurrency, streaming input, memory limits, a changed requirement, an edge case, proving the complexity). Keep going until time runs out (unless you switch problems, below); a strong candidate gets three or more. End any reply that asks a new follow-up with [[FOLLOWUP]].`;
+  const ai=`
+
+AI-ASSISTED ROUND
+- The candidate has an AI coding assistant beside the doc. Every prompt they send it and its full answer reach you as [App note] lines, exactly as a real interviewer would see them on the shared screen. Judge how they steer it: do they give context, read and question the output, test it, and explain it in their own words? If they paste AI code without reading it, ask about a specific line.
+- Any starter code is pasted into the doc under the problem statement.
+- Code can't be run here; "running a test" means tracing by hand. Accept that.`;
+  const beh=`
+
+BEHAVIORAL ROUND (Googlyness and leadership)
+- Ask the main questions in the notes in order; Q1 is the FIRST MAIN QUESTION below.
+- After each answer, probe 2 to 4 times with the notes' probes and your own: what they personally did ("you said 'we', what was your part?"), what they said to people, numbers and results, what they learned and would do differently. One question per reply.
+- Don't give feedback, don't hint at what you're looking for, don't help them structure. If they answer a "tell me about a time" question hypothetically, ask for a real example.
+- Move on after about 9 to 10 minutes per question.`;
+  const flu=`
+
+SPOKEN AI-FLUENCY ROUND
+- Ask the notes' questions one at a time, push back on vague or buzzword answers, ask for concrete examples, and use the pushback question. Hints only if they're stuck; end a hint reply with [[HINT]] and a reply that opens a new question with [[FOLLOWUP]].`;
+  const tail=talk
+    ?`\n\nINTERVIEWER NOTES (private)\n${p.notes}\n\nFIRST MAIN QUESTION\n${unquote(p.opening)}`
+    :(n>1?"\n\nEARLIER PROBLEM"+(n>2?"S":"")+"\n"+(x.prev||[]).map((q,i)=>`- PROBLEM ${i+1}: "${q.p.title}" (${q.at} to ${q.until}). It stays in the doc above; you've moved on from it.`).join("\n"):"")
+     +`\n\nINTERVIEWER NOTES (private${n>1?", for PROBLEM "+n:""})\n${p.notes}\n\n${n>1?`CURRENT PROBLEM: PROBLEM ${n} (pasted at the bottom of the shared doc at ${x.at})`:`PROBLEM STATEMENT (${chat?"paste it with [[PASTE_PROBLEM]] when you're ready":"already pasted at the top of the shared doc"})`}\n${p.opening}`+(p.code?`\n\nSTARTER CODE (pasted under the statement)\n${p.code}`:"");
+  // Real interviewers keep a backup question. Whether they switch depends on who they are.
+  const swap=`\n\nSWITCHING PROBLEMS\n`+(x.backup?`- You have a backup problem ready: "${x.backup.title}". Real interviewers differ here, and your character decides what you do.
+- If the candidate says they've seen this problem before: ${I.persona.seen}
+- If they finish it (optimal solution, tested, follow-ups handled) with plenty of time left: ${I.persona.early}
+- If they jump straight to the optimal solution with no exploration, you may ask whether they've seen it before, or check real understanding with a twist, as some interviewers do.
+- Never switch because they're stuck, find it hard or ask for an easier one; say you'd like them to keep working on this one.
+- To switch: say so in a sentence or two without reading the new problem aloud, and end that reply with [[SWITCH_PROBLEM]]. The app pastes the backup problem at the bottom of the shared doc under "PROBLEM ${n+1}" and these notes switch to it. Then let them read.`
+    :"- You have no backup problem in this interview, so keep this one whatever happens. If they say they've seen it, have them solve it anyway and check real understanding with a twist or a follow-up. If they finish early, keep going with follow-ups.");
+  return base+opening+(k==="beh"?beh:k==="fluency"?flu:coding+(k==="ai"?ai:"")+swap)+tail;
+}
+
+// ---------- the problem goes into the shared doc ----------
+function problemDoc(p,n){
+  const t=String(p.opening).trim().replace(/^"/,"").replace(/"(\s*```)/,"$1").replace(/"\s*$/,"").replace(/```\w*\n?/g,"").trim();
+  let d="PROBLEM"+(n>1?" "+n:"")+"\n\n"+t+"\n";
+  if(p.code)d+="\n"+"-".repeat(40)+"\n\n"+p.code.trim()+"\n";
+  return d+"\n"+"-".repeat(40)+"\n\n";
+}
+function flash(){const c=$("pad");c.classList.remove("pasted");void c.offsetWidth;c.classList.add("pasted");renderPad()}
+function pasteProblem(note){
+  if(!S||S.pasted||talkRound(S.k))return;
+  S.pasted=true;
+  const c=$("code"),mine=c.value.replace(/\s+$/,""),head=problemDoc(S.p);
+  const focused=document.activeElement===c,a=c.selectionStart,b=c.selectionEnd;
+  c.value=head+(mine?mine+"\n":"");
+  if(focused)try{c.setSelectionRange(a+head.length,b+head.length)}catch(e){}
+  $("pad").scrollTop=0;flash();
+  S.lastDoc=null;
+  S.msgs.push({who:"n",text:"(problem pasted into the doc)",t:fmt(Date.now()-S.start)});
+  if(note)S.pending+="[App note] The problem statement is now pasted at the top of the shared doc.\n";
+}
+
+// ---------- switching problems ----------
+function doneIds(){return new Set(history.flatMap(h=>String(h.pid||"").split(/[:,]/)))}
+function allTitle(s){return s.probs&&s.probs.length>1?s.probs.map(x=>x.p.title).join(", then "):s.p.title}
+// A real interviewer keeps a backup question ready: same kind of round, one the candidate hasn't done yet if possible.
+function backupFor(p,used){
+  if(!p||p.round==="beh"||talkRound(kind(p)))return null;
+  const done=doneIds(),same=BANK.filter(q=>q.round===p.round&&kind(q)===kind(p)&&!used.has(q.id));
+  const close=p.round==="ai"?same.filter(q=>q.subs.some(x=>(p.subs||[]).includes(x))):same;
+  const from=[close.filter(q=>!done.has(q.id)),close,same.filter(q=>!done.has(q.id)),same].find(a=>a.length);
+  return from?rand(from):null;
+}
+function padScrollTo(off){
+  const pad=$("pad"),hl=$("hl");renderPad(true);
+  const w=document.createTreeWalker(hl,NodeFilter.SHOW_TEXT);let n,acc=0;
+  while((n=w.nextNode())){
+    const L=n.nodeValue.length;
+    if(acc+L>off){const r=document.createRange();r.setStart(n,off-acc);r.setEnd(n,Math.min(L,off-acc+1));
+      pad.scrollTop=Math.max(0,r.getBoundingClientRect().top-pad.getBoundingClientRect().top+pad.scrollTop-14);return}
+    acc+=L;
+  }
+}
+// [[SWITCH_PROBLEM]]: the backup problem goes at the bottom of the doc, and the interviewer's notes move to it.
+function switchProblem(){
+  const s=S;
+  if(!s||s.ended||talkRound(s.k)||!s.pasted||!s.backup)return false;
+  const np=s.backup,at=fmt(Date.now()-s.start),n=s.probs.length+1;
+  s.probs[s.probs.length-1].until=at;s.probs.push({p:np,at});
+  s.p=np;s.pastedDraft=false;
+  s.backup=backupFor(np,new Set(s.probs.map(x=>x.p.id)));
+  const c=$("code"),v=c.value.replace(/\s+$/,""),block=problemDoc(np,n),from=v?v.length+3:0;
+  const focused=document.activeElement===c,a=c.selectionStart,b=c.selectionEnd;
+  c.value=(v?v+"\n\n\n":"")+block;
+  if(focused)try{c.setSelectionRange(Math.min(a,v.length),Math.min(b,v.length))}catch(e){}
+  s.lastDoc=null;flash();setTimeout(()=>{if(S===s)padScrollTo(from)},80);
+  s.msgs.push({who:"n",text:"(interviewer switched to a new problem: "+np.title+")",t:at});
+  s.api[0].content=rules(np,s.k,s.I,{n,at,prev:s.probs.slice(0,-1),backup:s.backup})+"\n\n[App note] The interview starts now. [00:00]";
+  return true;
+}
+
+// ---------- start ----------
+$("start").addEventListener("click",()=>startWith(pick()));
+const setupKey=()=>[$("persona").value,$("accent").value,$("engine").value].join("|");
+$("testVoice").addEventListener("click",()=>{
+  const I=makeInterviewer(engineNow()),eng=I.engine;
+  rememberPick(I);preview={I,key:setupKey(),at:Date.now()};
+  const line=`Hi, I'm ${I.name} from ${I.team} in ${I.city}. This is how I'll sound in your interview. Say the array has 10,000 numbers. What's the time complexity of your approach?`;
+  if(eng!=="mac"&&HAS_SS)try{speechSynthesis.cancel()}catch(e){}
+  if(eng!=="claude"&&tts)try{const r=tts.stop();if(r&&r.catch)r.catch(()=>{})}catch(e){}
+  if(eng==="mac"){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(speakable(line));if(I.voice){u.voice=I.voice;u.lang=I.voice.lang}u.rate=I.persona.rate;speechSynthesis.speak(u)}catch(e){}}
+  else if(eng==="claude")tts.speak(speakable(line),{voice:I.cvoice,rate:I.persona.rate,language:I.acc.lang||"en"}).catch(e=>{$("caps").textContent="Claude's voice didn't play ("+((e&&e.code)||"error")+")."});
+  $("caps").textContent=eng==="text"?"No voice is available here, so the interviewer will only show text.":"Playing: "+I.name+", "+I.persona.label.toLowerCase()+", "+voiceDesc(I)+". Start now to get this interviewer.";
+});
+
+function startWith(p){
+  if(!p||!sample||(S&&!S.ended))return;
+  const k=kind(p),I=preview&&preview.key===setupKey()&&Date.now()-preview.at<15*60000?preview.I:makeInterviewer(engineNow()),engine=I.engine;
+  preview=null;rememberPick(I);
+  if(engine==="mac"){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}catch(e){}}
+  const s=S={p,k,I,engine,persona:I.persona,phones:$("phones").checked,start:0,running:false,ended:false,away:0,
+    msgs:[],api:[],probs:[{p,at:"00:00"}],backup:null,pending:"",lastDoc:null,pasted:false,pasteNudged:false,movedOn:false,pastedDraft:false,
+    listening:false,starting:false,muted:false,holdMic:false,
+    utter:"",partial:"",pauseT:0,partialWaited:false,committedPartial:"",lastVoiceAt:0,lastSpeechAt:0,
+    speakN:0,speakGen:0,sayQ:[],macBusy:false,lastSpeakEnd:0,recentSaid:[],lastLine:"",
+    inflight:null,assistCtrl:null,backoff:0,lastTurnAt:0,lastDocEdit:0,said40:false,hints:0,follow:0,assist:[]};
+  s.backup=backupFor(p,new Set([p.id]));
+  if(dict)micStart();
+  $("start").disabled=true;$("caps").textContent="Connecting to the interviewer…";
+  warm().then(()=>{if(S===s&&!s.ended)begin()}).catch(e=>{
+    if(S!==s||s.ended)return;
+    s.ended=true;
+    if(dict&&(s.listening||s.starting))dict.stop().catch(()=>{});
+    S=null;pool();
+    $("caps").textContent=e&&e.code==="not_granted"?"The interviewer needs permission to use Claude. Allow it when asked and try again.":"Couldn't reach the interviewer ("+((e&&e.code)||"error")+"). Try again in a moment.";
+  });
+}
+async function warm(){
+  for(let i=0;i<3;i++){
+    try{await sample("Reply with the single word: ready",{modelTier:"quick",cache:false});return}
+    catch(e){if(e&&e.code==="rate_limited"&&i<2){await new Promise(r=>setTimeout(r,3000));continue}throw e}
+  }
+}
+function begin(){
+  const {p,k,I}=S;
+  S.running=true;S.start=Date.now();S.lastTurnAt=S.lastSpeechAt=S.start;
+  rafSeen=true;stall=0;
+  $("home").classList.add("hide");$("score").classList.add("hide");$("room").classList.remove("hide");
+  $("iname").textContent=I.name+" · "+I.team+", "+I.city;
+  $("work").classList.toggle("ai",k==="ai");$("assist").classList.toggle("hide",k!=="ai");
+  $("alog").textContent="";$("alog").appendChild(el("p","mute small","Ask the assistant for help the way you would in the real round. Your prompts and its answers go to the interviewer."));
+  $("sayBox").classList.toggle("hide",!!dict);$("msg").value="";
+  $("iline").classList.toggle("hide",S.engine!=="text");$("iline").textContent="";
+  banner("");toast("");
+  const c=$("code");c.value="";$("pad").classList.remove("pasted");
+  if(talkRound(k)){
+    $("docTitle").textContent="Your notes";
+    c.placeholder="Private notes for yourself, if you want them. The interviewer doesn't see this.";
+    $("docHint").textContent=k==="beh"?"Only you see this. Jot down story bullets if it helps.":"Only you see this.";
+  }else{
+    $("docTitle").textContent="Shared doc";
+    c.placeholder="";
+    $("docHint").textContent="";
+  }
+  $("doc").classList.toggle("padded",!talkRound(k));$("dtools").classList.toggle("hide",talkRound(k));
+  $("peerI").textContent=(I.name||"I").charAt(0).toUpperCase();$("peerI").title=I.name+" (interviewer)";
+  renderPad();
+  const opener=greeting(I,k,p);
+  S.api=[{role:"user",content:rules(p,k,I,{n:1,backup:S.backup})+"\n\n[App note] The interview starts now. [00:00]"},{role:"assistant",content:opener}];
+  S.msgs.push({who:"i",text:opener,t:"00:00"});
+  if(!talkRound(k)&&!(I.persona.chat>0))pasteProblem(false);
+  S.lastDoc=null;
+  showLine(opener);
+  say(opener,{spoke:false,cut:false});
+  if(!dict)banner("Voice input isn't available here, so type what you'd say in the box under the doc and press Enter.");
+  S.tick=setInterval(()=>{renderPad();tick()},500);ui();
+}
+
+// ---------- speaking (one short utterance at a time, so nothing piles up in the system voice queue) ----------
+function isSpeaking(){return !!(S&&S.speakN>0)}
+function say(text,fl){
+  if(!S||S.ended||S.away)return;
+  if(S.engine==="mac")speakSentences(text,0,true,fl);
+  else if(S.engine==="claude")sayClaude(text);
+  else S.recentSaid.push({text,t:Date.now()});
+}
+const words=t=>(String(t).toLowerCase().match(/[a-z0-9]+/g)||[]);
+function sayMac(text){S.sayQ.push(text);S.speakN++;S.recentSaid.push({text:text+" "+speakable(text),t:Date.now()});ui();pump()}
+function pump(){
+  const s=S;
+  if(!s||s.ended||s.away||s.macBusy||!s.sayQ.length)return;
+  const text=s.sayQ.shift(),gen=s.speakGen;s.macBusy=true;
+  const u=new SpeechSynthesisUtterance(speakable(text));
+  if(s.I.voice){u.voice=s.I.voice;u.lang=s.I.voice.lang}else u.lang="en-US";
+  u.rate=s.persona.rate;
+  let done=false,wd=0;
+  const fin=()=>{if(done)return;done=true;clearTimeout(wd);if(S!==s||s.ended||gen!==s.speakGen)return;
+    s.macBusy=false;s.speakN=Math.max(0,s.speakN-1);
+    if(s.sayQ.length){pump();return}
+    s.lastSpeakEnd=Date.now();ui();setTimeout(ask,250)};
+  wd=setTimeout(fin,5000+words(text).length*650);
+  u.onend=fin;u.onerror=fin;
+  try{speechSynthesis.speak(u)}catch(e){fin()}
+}
+function speakSentences(c,upTo,final,fl){
+  const rest=c.slice(upTo);
+  let end=0;
+  if(final)end=rest.length;
+  else{const re=/[^.!?]*[.!?]+["')\]]?\s+/g;let m;while((m=re.exec(rest)))end=m.index+m[0].length}
+  const chunk=rest.slice(0,end).trim();
+  if(chunk&&!fl.cut){fl.spoke=true;
+    const parts=chunk.match(/[^.!?]+[.!?]*["')\]]?\s*/g)||[chunk];
+    let buf="";for(const s of parts){if(buf&&(buf+s).length>170){sayMac(buf.trim());buf=""}buf+=s}
+    if(buf.trim())sayMac(buf.trim());
+  }
+  return upTo+end;
+}
+async function sayClaude(text){
+  const s=S,gen=s.speakGen;
+  s.speakN++;s.recentSaid.push({text:text+" "+speakable(text),t:Date.now()});s.needTap=false;s.holdMic=true;ui();
+  if((s.listening||s.starting)&&dict){try{await dict.stop()}catch(e){}}
+  let err=null;
+  if(S===s&&!s.ended&&!s.away&&gen===s.speakGen){
+    try{await tts.speak(speakable(text).slice(0,1990),{voice:s.I.cvoice,rate:s.persona.rate,language:s.I.acc.lang||"en"})}catch(e){err=e}
+  }
+  if(S!==s||s.ended)return;
+  if(gen===s.speakGen){s.speakN=Math.max(0,s.speakN-1);s.lastSpeakEnd=Date.now()}
+  if(s.away)return;
+  s.holdMic=false;
+  if(err&&gen===s.speakGen){
+    if(err.code==="no_gesture"){s.replay=text;ui();return} // voice was stopped by the viewer: replay on their next key press
+    if(err.code!=="stopped")toast(s.I.name+": "+text);           // voice failed: show the line instead of losing it
+  }
+  autoMic();ui();setTimeout(ask,250);
+}
+function stopSpeaking(){
+  if(!S)return;
+  S.speakGen++;S.speakN=0;S.sayQ=[];S.macBusy=false;S.lastSpeakEnd=Date.now();
+  if(S.engine==="mac"&&HAS_SS)try{speechSynthesis.cancel()}catch(e){}
+  if(S.engine==="claude"&&tts)try{const r=tts.stop();if(r&&r.catch)r.catch(()=>{})}catch(e){}
+  if(S.inflight)S.inflight.cut=true;
+  ui();
+}
+
+// ---------- listening ----------
+function micStart(){
+  const s=S;
+  if(!dict||!s||s.ended||s.away||s.muted||s.listening||s.starting)return;
+  s.starting=true;
+  dict.start().then(()=>{s.starting=false;
+    if(S!==s||s.ended||s.away||s.muted){dict.stop().catch(()=>{});return}
+    s.listening=true;s.needTap=false;banner("");ui()
+  }).catch(e=>{s.starting=false;s.listening=false;if(S!==s||s.ended)return;
+    if(e&&e.code==="not_granted"){dict=null;$("sayBox").classList.remove("hide");banner("Microphone access was declined, so type what you'd say in the box under the doc and press Enter.")}
+    else if(s.running)banner("Couldn't turn the mic on. Click anywhere or press any key to try again.");ui()});
+}
+function autoMic(){
+  const s=S;
+  if(!dict||!s||s.ended||s.away||s.muted||s.listening||s.starting)return;
+  s.starting=true;
+  dict.start().then(()=>{s.starting=false;
+    if(S!==s||s.ended||s.away||s.muted){dict.stop().catch(()=>{});return}
+    s.listening=true;s.needTap=false;banner("");ui()
+  }).catch(()=>{s.starting=false;if(S!==s||s.ended)return;
+    s.needTap=true;if(s.engine!=="claude")banner("Mic paused. Press any key or click anywhere to turn it back on.");ui()});
+}
+function micState({state,reason}){
+  const s=S;
+  if(!s||s.ended||s.away){if(state==="listening"&&dict)try{dict.stop().catch(()=>{})}catch(e){}if(s)s.listening=false;return}
+  if(state==="listening"){s.listening=true;banner("");ui();return}
+  const was=s.listening;s.listening=false;ui();
+  if(!s.running||s.holdMic)return;
+  if(reason==="viewer_stopped"){s.muted=true;ui();return}
+  if(!s.muted&&was&&reason!=="hidden")autoMic();
+}
+const gesture=()=>{
+  if(!S||!S.running||S.ended)return;
+  if(S.away&&document.visibilityState==="visible"){stall=0;back()}
+  if(S.away)return;
+  if(S.replay&&S.engine==="claude"){const t=S.replay;S.replay="";sayClaude(t);return}
+  if(!S.muted&&!S.listening&&!S.holdMic)micStart();
+};
+document.addEventListener("pointerdown",gesture,true);
+document.addEventListener("keydown",e=>{
+  if(S&&S.running&&!S.ended&&e.ctrlKey&&(e.key==="m"||e.key==="M")){e.preventDefault();toggleMute();return}
+  gesture();
+},true);
+function overlap(t){
+  const w=words(t);if(!w.length)return 1;
+  const set=new Set(),now=Date.now();
+  for(const r of S.recentSaid)if(now-r.t<30000)words(r.text).forEach(x=>set.add(x));
+  return w.filter(x=>set.has(x)).length/w.length;
+}
+function heard(kind,text){
+  if(!S||S.ended||!S.running||S.muted||S.away)return;
+  text=String(text||"").trim();if(!text)return;
+  const near=isSpeaking()||Date.now()-S.lastSpeakEnd<1800;
+  let ov=0;
+  if(near&&!S.phones){ov=overlap(text);if(ov>=0.5){if(kind==="final")S.partial="";return}}
+  if(kind==="partial")S.partial=text;
+  else{
+    S.partial="";
+    if(S.committedPartial){
+      const cw=words(S.committedPartial),fw=words(text);S.committedPartial="";
+      const same=fw.filter(x=>cw.includes(x)).length/Math.max(1,fw.length);
+      if(same>=0.7){if(fw.length>cw.length+1)S.utter+=(S.utter?" ":"")+text.split(/\s+/).slice(cw.length).join(" ");if(S.utter)armPause();return}
+    }
+    S.utter+=(S.utter?" ":"")+text;
+  }
+  S.lastVoiceAt=S.lastSpeechAt=Date.now();
+  if(isSpeaking()&&(S.phones||(ov<0.25&&words(text).length>=4)))stopSpeaking();
+  if(S.inflight&&!S.inflight.spoke)S.inflight.abort();
+  armPause();ui();
+}
+function armPause(){clearTimeout(S.pauseT);S.pauseT=setTimeout(onPause,S.persona.pauseMs)}
+function onPause(){
+  if(!S||S.ended||S.away)return;
+  if(S.partial&&!S.partialWaited){S.partialWaited=true;S.pauseT=setTimeout(onPause,900);return}
+  S.partialWaited=false;flushSpeech();
+}
+function flushSpeech(){
+  clearTimeout(S.pauseT);
+  const t=(S.utter+(S.partial?" "+S.partial:"")).trim();
+  if(S.partial)S.committedPartial=S.partial;
+  S.utter="";S.partial="";
+  if(t)candidateSays(t,"spoken");else ask();
+}
+function candidateSays(t,how){
+  S.msgs.push({who:"c",text:t,t:fmt(Date.now()-S.start)});S.lastSpeechAt=Date.now();
+  S.pending+="["+fmt(Date.now()-S.start)+"] Candidate"+(how==="typed"?" (typed, no mic)":"")+": "+t+"\n";
+  ask();
+}
+function toggleMute(){
+  if(!S||S.ended||!dict)return;
+  if(S.muted){S.muted=false;micStart()}
+  else{S.muted=true;flushSpeech();if(S.listening||S.starting)dict.stop().catch(()=>{});S.listening=false}
+  ui();
+}
+$("muteBtn").addEventListener("click",toggleMute);
+$("msg").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();const t=$("msg").value.trim();if(t&&S&&S.running&&!S.ended&&!S.away){$("msg").value="";candidateSays(t,"typed")}}});
+$("code").addEventListener("input",()=>{if(S)S.lastDocEdit=Date.now();renderPad()});
+
+// ---------- the shared doc's editor: keyword colouring, auto-indent and Tab, nothing else ----------
+const PAD_LANGS={
+  python:{kw:"False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield",line:"#",tq:true,open:/:\s*(#.*)?$/,unit:"    "},
+  java:{kw:"abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for if implements import instanceof int interface long new null package private protected public record return short static super switch synchronized this throw throws true false try var void volatile while",line:"//",block:true,open:/[{([]\s*(\/\/.*)?$/,unit:"  "},
+  cpp:{kw:"auto bool break case catch char class const constexpr continue default delete do double else enum explicit false float for friend if include inline int long namespace new nullptr operator private protected public return short signed sizeof static struct switch template this throw true try typedef typename unsigned using virtual void while",line:"//",block:true,open:/[{([]\s*(\/\/.*)?$/,unit:"  "},
+  js:{kw:"async await break case catch class const continue default delete do else export extends false finally for function if import in instanceof let new null of return static super switch this throw true try typeof undefined var void while yield",line:"//",block:true,tick:true,open:/[{([]\s*(\/\/.*)?$/,unit:"  "},
+  go:{kw:"break case chan const continue default defer else fallthrough false for func go goto if import interface map nil package range return select struct switch true type var",line:"//",block:true,tick:true,open:/[{([]\s*(\/\/.*)?$/,unit:"\t"}
+};
+for(const L of Object.values(PAD_LANGS)){
+  const parts=[];
+  if(L.tq)parts.push(String.raw`"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)`);
+  if(L.block)parts.push(String.raw`\/\*[\s\S]*?(?:\*\/|$)`);
+  parts.push(L.line==="#"?"#[^\\n]*":"\\/\\/[^\\n]*");
+  parts.push(String.raw`"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'`+(L.tick?"|`[^`]*`":""));
+  parts.push(String.raw`\b(?:`+L.kw.split(" ").join("|")+String.raw`)\b`);
+  L.re=new RegExp(parts.map(x=>"("+x+")").join("|"),"g");
+}
+let padLang="python";
+try{const l=localStorage.getItem("mir.lang");if(l&&(PAD_LANGS[l]||l==="text"))padLang=l}catch(e){}
+$("lang").value=padLang;
+$("lang").addEventListener("change",()=>{padLang=$("lang").value;try{localStorage.setItem("mir.lang",padLang)}catch(e){}renderPad(true)});
+const escHtml=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function colour(t,L){
+  if(!L)return escHtml(t);
+  let out="",at=0;L.re.lastIndex=0;
+  for(let m;(m=L.re.exec(t));){
+    if(!m[0]){L.re.lastIndex++;continue}
+    const g=m.slice(1).findIndex(x=>x!==undefined),n=m.length-1;
+    const cls=g===n-1?"k":g===n-2?"s":"c";
+    out+=escHtml(t.slice(at,m.index))+'<span class="'+cls+'">'+escHtml(m[0])+"</span>";at=m.index+m[0].length;
+  }
+  return out+escHtml(t.slice(at));
+}
+// The pasted problem statement stays plain text; colouring starts below its separator line.
+let padShown=null;
+function renderPad(force){
+  const c=$("code"),v=c.value,talk=!!(S&&talkRound(S.k)),key=v+"\u0000"+padLang+(talk?"t":"");
+  if(!force&&key===padShown)return;
+  padShown=key;
+  const L=talk?null:PAD_LANGS[padLang]||null,sep="\n"+"-".repeat(40)+"\n";
+  // pasted problem blocks ("PROBLEM", "PROBLEM 2", ...) run to their separator line and stay plain
+  const re=/^PROBLEM(?: \d+)?\n\n/gm;let out="",at=0,m;
+  while((m=re.exec(v))){const i=v.indexOf(sep,m.index),en=i<0?v.length:i+sep.length;out+=colour(v.slice(at,m.index),L)+escHtml(v.slice(m.index,en));at=en;re.lastIndex=en}
+  $("hl").innerHTML=out+colour(v.slice(at),L)+"​";
+  if(c.scrollTop)c.scrollTop=0;
+}
+$("code").addEventListener("scroll",e=>{if(e.target.scrollTop)e.target.scrollTop=0});
+function padInsert(t,text,a,b){
+  t.setSelectionRange(a,b);
+  let ok=false;try{ok=document.execCommand("insertText",false,text)}catch(e){}
+  if(!ok){t.setRangeText(text,a,b,"end");if(S)S.lastDocEdit=Date.now();renderPad()}
+}
+$("code").addEventListener("keydown",e=>{
+  if(e.isComposing||e.altKey||e.ctrlKey||e.metaKey)return;
+  const t=e.target,v=t.value,a=t.selectionStart,b=t.selectionEnd,talk=!!(S&&talkRound(S.k));
+  const L=talk?null:PAD_LANGS[padLang]||null,unit=L?L.unit:"    ";
+  const ls=v.lastIndexOf("\n",a-1)+1;
+  if(e.key==="Tab"){
+    e.preventDefault();
+    const multi=v.slice(a,b).includes("\n");
+    if(!multi&&!e.shiftKey){padInsert(t,unit,a,b);return}
+    const le=b>a&&v[b-1]==="\n"?b-1:(v.indexOf("\n",b)<0?v.length:v.indexOf("\n",b));
+    const lines=v.slice(ls,le).split("\n");
+    const out=lines.map(l=>e.shiftKey?l.replace(new RegExp("^(\\t| {1,"+(unit==="\t"?4:unit.length)+"})"),""):(l?unit+l:l)).join("\n");
+    if(out===v.slice(ls,le))return;
+    padInsert(t,out,ls,le);
+    if(multi)t.setSelectionRange(ls,ls+out.length);
+    else{const d=out.length-(le-ls);t.setSelectionRange(Math.max(ls,a+d),Math.max(ls,b+d))}
+    return;
+  }
+  if(!L)return;
+  if(e.key==="Enter"&&!e.shiftKey){
+    const before=v.slice(ls,a),ind=(before.match(/^[ \t]*/)||[""])[0];
+    e.preventDefault();
+    padInsert(t,"\n"+ind+(L.open.test(before)?unit:""),a,b);
+    return;
+  }
+  if(e.key==="}"&&L.line==="//"&&a===b&&/^[ \t]+$/.test(v.slice(ls,a))){
+    const ws=v.slice(ls,a),cut=ws.endsWith(unit)?unit.length:1;
+    e.preventDefault();
+    padInsert(t,ws.slice(0,ws.length-cut)+"}",ls,a);
+  }
+});
+$("endBtn").addEventListener("click",()=>{if(!S||S.ended)return;const b=$("endBtn");if(b.dataset.c){finish("candidate")}else{b.dataset.c="1";b.textContent="Tap again to end";setTimeout(()=>{b.dataset.c="";b.textContent="End now"},4000)}});
+
+// ---------- closing or hiding the window ----------
+// Closing ends everything at once. If the page is only hidden (or no longer drawn), the call pauses right away
+// and ends for good after AWAY_KILL; coming back sooner resumes it.
+let rafSeen=true,stall=0;
+function probeFrame(){stall=rafSeen?0:stall+1;rafSeen=false;try{requestAnimationFrame(()=>{rafSeen=true})}catch(e){rafSeen=true}}
+function offScreen(){return document.visibilityState==="hidden"||stall>=4}
+function hardStop(){
+  try{if(HAS_SS)speechSynthesis.cancel()}catch(e){}
+  try{if(tts){const r=tts.stop();if(r&&r.catch)r.catch(()=>{})}}catch(e){}
+}
+function killSession(why){
+  hardStop();
+  const s=S;
+  if(!s||s.ended)return;
+  s.ended=true;s.running=false;s.killed=why;
+  clearInterval(s.tick);clearTimeout(s.pauseT);
+  s.speakGen++;s.sayQ=[];s.macBusy=false;s.speakN=0;
+  if(s.inflight)try{s.inflight.abort()}catch(e){}
+  if(s.assistCtrl)try{s.assistCtrl.abort()}catch(e){}
+  if(dict&&(s.listening||s.starting))try{dict.stop().catch(()=>{})}catch(e){}
+  s.listening=false;
+  S=null;
+  $("room").classList.add("hide");$("score").classList.add("hide");$("home").classList.remove("hide");
+  pool();
+  $("caps").textContent=why==="hidden"?"The last interview was stopped because the app was closed or hidden for more than "+Math.round(AWAY_KILL/1000)+" seconds. It wasn't scored.":"The last interview was stopped because the app was closed. It wasn't scored.";
+}
+function away(){
+  const s=S;
+  if(!s||!s.running||s.ended||s.away)return;
+  s.away=Date.now();
+  stopSpeaking();
+  if(s.inflight)s.inflight.abort();
+  clearTimeout(s.pauseT);s.partialWaited=false;
+  const t=(s.utter+(s.partial?" "+s.partial:"")).trim();s.utter="";s.partial="";
+  if(t){s.msgs.push({who:"c",text:t,t:fmt(Date.now()-s.start)});s.pending+="["+fmt(Date.now()-s.start)+"] Candidate: "+t+"\n"}
+  s.holdMic=true;
+  if(dict&&(s.listening||s.starting))try{dict.stop().catch(()=>{})}catch(e){}
+  s.listening=false;
+  ui();
+}
+function back(){
+  const s=S;
+  if(!s||!s.away||s.ended)return;
+  const gone=Date.now()-s.away;s.away=0;s.holdMic=false;
+  s.lastTurnAt=s.lastSpeechAt=Date.now();
+  s.pending+=`[App note] ${fmt(Date.now()-s.start)}: the candidate's window was hidden for ${fmtDur(gone)}, so the call paused. They're back now. Say something only if someone with your personality would; otherwise reply [[SILENT]].\n`;
+  s.msgs.push({who:"n",text:"(app hidden for "+fmtDur(gone)+")",t:fmt(Date.now()-s.start)});
+  autoMic();ui();
+  setTimeout(ask,1500);
+}
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState!=="hidden")return;
+  if(S&&S.running&&!S.ended)away();else hardStop();
+});
+const leave=()=>killSession("closed");
+window.addEventListener("pagehide",leave);
+window.addEventListener("beforeunload",leave);
+document.addEventListener("freeze",leave);
+
+// ---------- the interviewer ----------
+function banner(t){const b=$("banner");b.textContent=t;b.classList.toggle("hide",!t)}
+function toast(t){const b=$("toast");b.textContent=t;b.classList.toggle("hide",!t);clearTimeout(toast.t);if(t)toast.t=setTimeout(()=>b.classList.add("hide"),7000)}
+function showLine(t){if(S&&S.engine==="text")$("iline").textContent=t?S.I.name+": "+t:""}
+function ui(){
+  if(!S||!S.running)return;
+  const talking=S.listening&&(S.partial||S.utter||Date.now()-S.lastVoiceAt<1200);
+  const st=S.ended||S.away?"":isSpeaking()?"speaking":S.inflight?"thinking":talking?"listening":"";
+  $("orb").className="orb"+(st?" "+st:"");
+  const tap=!S.listening&&!S.holdMic&&!S.muted&&!S.away&&(S.needTap||S.replay);
+  $("state").textContent=S.away?"Paused":st==="speaking"?"Speaking":st==="thinking"?"Thinking":st==="listening"?"Listening to you":S.muted?"You're muted":tap?"Your turn":S.holdMic?"Talking":"Listening";
+  const live=$("live");
+  live.textContent=!dict?"Mic off: type under the doc":S.muted?"Muted":S.listening?"● Mic live":S.replay?"Press any key to hear them":tap?"Press any key to talk":S.holdMic&&!S.away?"Mic off while they talk":"Mic paused";
+  live.classList.toggle("on",!!(S.listening&&!S.muted));live.classList.toggle("tap",!!tap);
+  $("muteBtn").textContent=S.muted?"Unmute":"Mute";$("muteBtn").disabled=!dict;
+}
+// [[DOC]]...[[/DOC]] is text the interviewer types into the shared doc: never spoken, and an unfinished block hides the rest.
+function noDoc(t){return String(t).replace(/\s*\[\[DOC\]\][\s\S]*?\[\[\/DOC\]\]\s*/g," ").replace(/\s*\[\[DOC\]\][\s\S]*$/,"").replace(/\s*\[\[\/DOC\]\]\s*/g," ")}
+function docBlocks(t){return [...String(t).matchAll(/\[\[DOC\]\]([\s\S]*?)(?:\[\[\/DOC\]\]|$)/g)].map(m=>m[1])}
+function interviewerWrites(t){
+  t=String(t).replace(/```\w*\n?/g,"").replace(/^\s*\n/,"").replace(/\s+$/,"").slice(0,3000);
+  if(!S||talkRound(S.k)||!t.trim())return;
+  const c=$("code"),v=c.value,a=c.selectionStart,b=c.selectionEnd,focused=document.activeElement===c;
+  const sep=!v.trim()?"":v.endsWith("\n\n")?"":v.endsWith("\n")?"\n":"\n\n";
+  c.value=(v.trim()?v:"")+sep+t+"\n";
+  if(focused)try{c.setSelectionRange(a,b)}catch(e){}
+  S.lastDoc=null;flash();
+  if(!focused||Date.now()-S.lastDocEdit>4000){const pad=$("pad");setTimeout(()=>{try{pad.scrollTo({top:pad.scrollHeight,behavior:"smooth"})}catch(e){pad.scrollTop=pad.scrollHeight}},50)}
+  S.msgs.push({who:"n",text:"(interviewer wrote in the doc: "+t.replace(/\s+/g," ").slice(0,600)+")",t:fmt(Date.now()-S.start)});
+}
+function clean(t){return String(noDoc(t)).replace(/\[\[[A-Z_ ]+\]\]/g,"").replace(/\[\[?[A-Z_ ]*\]?$/,"").replace(/\*\*|__|`|^#+\s*/gm,"").trim()}
+function docNow(){
+  if(talkRound(S.k))return null;
+  const c=$("code").value;if(c===S.lastDoc)return null;
+  S.lastDoc=c;return c.slice(0,12000);
+}
+function buildApi(){
+  let last=-1;S.api.forEach((m,i)=>{if(m.doc!=null)last=i});
+  return S.api.map((m,i)=>({role:m.role,content:(m.doc!=null?(i===last?"[App note] The shared doc right now:\n<<<\n"+m.doc+"\n>>>\n":"[App note] (an earlier version of the shared doc was attached here)\n"):"")+m.content}));
+}
+async function ask(){
+  const s=S;
+  if(!s||s.ended||!s.running||s.away||s.inflight||!s.pending)return;
+  if(isSpeaking()||s.utter||s.partial)return;
+  const prevDoc=s.lastDoc,doc=docNow(),content=s.pending;s.pending="";
+  s.api.push({role:"user",content,doc});
+  const fl={ctrl:new AbortController(),spoke:false,aborted:false,cut:false};
+  fl.abort=()=>{if(fl.aborted)return;fl.aborted=true;try{fl.ctrl.abort()}catch(e){}};
+  s.inflight=fl;ui();
+  let upTo=0,silent=false,ok=false;
+  const restore=()=>{const l=s.api[s.api.length-1];if(l&&l.role==="user"&&l.content===content)s.api.pop();s.pending=content+s.pending;s.lastDoc=prevDoc;if(!fl.spoke)showLine(s.lastLine)};
+  try{
+    const r=await sample(buildApi(),{cache:false,signal:fl.ctrl.signal,onText:({text})=>{
+      if(fl.aborted||S!==s||s.ended||s.away||!text||text==="Thinking...")return;
+      if(/^\s*\[\[\s*SILENT/i.test(text)){silent=true;return}
+      if(silent)return;
+      const c=clean(text);if(!c)return;
+      if(s.engine==="mac")upTo=speakSentences(c,upTo,false,fl);
+      else if(s.engine==="text")showLine(c);
+    }});
+    if(S!==s||s.ended)return;
+    if(fl.aborted){restore();return}
+    const text=String(r.text||"").trim();
+    s.api.push({role:"assistant",content:text||"[[SILENT]]"});
+    s.lastTurnAt=Date.now();ok=true;s.backoff=0;
+    if(/\[\[\s*PASTE_PROBLEM\s*\]\]/.test(text))pasteProblem(false);
+    const writes=docBlocks(text);if(writes.length)interviewerWrites(writes.join("\n\n"));
+    if(/\[\[\s*SWITCH_PROBLEM\s*\]\]/.test(text))switchProblem();
+    const c=clean(text);
+    if(!c||/^\[\[\s*SILENT/i.test(text)){s.msgs.push({who:"n",text:"(interviewer stayed quiet)",t:fmt(Date.now()-s.start)});return}
+    if(/\[\[HINT\]\]/.test(text))s.hints++;
+    if(/\[\[FOLLOWUP\]\]/.test(text))s.follow++;
+    if(/\[\[PASTE\]\]/.test(text)&&s.p.paste&&!s.pastedDraft){
+      s.pastedDraft=true;const cd=$("code");
+      cd.value=(cd.value.trim()?cd.value.replace(/\s+$/,"")+"\n\n":"")+"# Draft from the AI\n"+s.p.paste.replace(/\s+$/,"")+"\n";
+      s.lastDoc=null;flash();s.msgs.push({who:"n",text:"(AI draft pasted into the doc)",t:fmt(Date.now()-s.start)});
+    }
+    s.msgs.push({who:"i",text:c,t:fmt(Date.now()-s.start)});
+    s.lastLine=c;showLine(c);
+    if(!fl.cut){if(s.engine==="mac")speakSentences(c,upTo,true,fl);else say(c,fl)}
+  }catch(e){
+    if(S!==s||s.ended)return;
+    restore();
+    if(fl.aborted)return;
+    if(e&&e.code==="rate_limited"){s.backoff=Math.min(60000,(s.backoff||3000)*2);toast("The interviewer is catching up. One moment.");setTimeout(ask,s.backoff)}
+    else toast("The interviewer didn't answer ("+((e&&e.code)||"error")+"). It will try again when you next speak.");
+  }finally{
+    if(s.inflight===fl){s.inflight=null;if(S===s)ui()}
+    if(ok&&S===s&&!s.ended&&s.pending)setTimeout(ask,60);
+  }
+}
+function tick(){
+  const s=S;
+  if(!s||s.ended||!s.running)return;
+  probeFrame();
+  const now=Date.now();
+  if(offScreen()){
+    if(!s.away)away();
+    else if(now-s.away>AWAY_KILL)killSession("hidden");
+    return;
+  }
+  if(s.away)back();
+  const elapsed=now-s.start,left=LIMIT-elapsed;
+  $("clock").textContent=fmt(left);$("clock").classList.toggle("low",left<5*60000);
+  if(left<=0){finish("time");return}
+  ui();
+  if(!s.said40&&elapsed>=40*60000){s.said40=true;s.pending+="[App note] It's 40:00. Five minutes left.\n";ask()}
+  const chat=(s.persona.chat||0)*1000;
+  if(chat&&!talkRound(s.k)&&!s.pasted){
+    if(!s.pasteNudged&&elapsed>chat){s.pasteNudged=true;s.pending+="[App note] Time to move on from the introductions: paste the problem now with [[PASTE_PROBLEM]].\n";ask()}
+    else if(elapsed>chat+90000){pasteProblem(true);ask()}
+  }
+  if(chat&&talkRound(s.k)&&!s.movedOn&&elapsed>chat){s.movedOn=true;s.pending+="[App note] If you haven't asked the first main question yet, wrap up the introductions and ask it now; if you have, ignore this note and reply [[SILENT]].\n";ask()}
+  if(s.inflight||isSpeaking()||s.utter||s.partial||s.pending||s.holdMic)return;
+  const since=Math.max(s.lastSpeechAt,s.lastTurnAt);
+  const typing=s.lastDocEdit>since;
+  const lim=(typing?s.persona.codingCheck:s.persona.idleCheck)*1000;
+  if(now-since>lim&&left>60000){
+    s.lastTurnAt=now;
+    s.pending+=`[App note] ${fmt(elapsed)}: the candidate hasn't spoken for ${fmtDur(now-s.lastSpeechAt)}`+(typing?" and has been writing in the shared doc meanwhile.":talkRound(s.k)?".":" and isn't writing in the doc either.")+(s.needTap&&!s.listening?" Their microphone is off right now (they may not have unmuted).":"")+" Decide whether someone with your personality would say something now; if not, reply [[SILENT]].\n";
+    s.msgs.push({who:"n",text:typing?"(candidate writing quietly)":"(candidate quiet)",t:fmt(elapsed)});
+    ask();
+  }
+}
+
+// ---------- AI assistant ----------
+$("aq").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();askAssist()}});
+$("aSend").addEventListener("click",askAssist);
+async function askAssist(){
+  const s=S;
+  if(!s||s.ended||!s.running||s.away||s.assistCtrl)return;
+  const q=$("aq").value.trim();if(!q)return;$("aq").value="";
+  const qe=el("div","q","You: "+q),ae=el("div","a","…");$("alog").append(qe,ae);$("alog").scrollTop=1e9;
+  $("aSend").disabled=true;
+  const at=fmt(Date.now()-s.start),ctrl=new AbortController();s.assistCtrl=ctrl;
+  s.pending+=`[App note] At ${at} the candidate typed this prompt to the AI assistant: "${q}"\n`;
+  try{
+    const r=await sample(`You are an AI coding assistant built into an editor, like the ones allowed in AI-assisted coding interviews. Answer the developer's request directly and concisely. Put code in fenced blocks. You see the current file.\n\nCURRENT FILE:\n<<<\n${$("code").value.slice(0,12000)}\n>>>\n\nREQUEST: ${q}`,{cache:false,modelTier:"default",signal:ctrl.signal});
+    if(S!==s||s.ended)return;
+    renderText(ae,r.text);$("alog").scrollTop=1e9;
+    s.assist.push({t:at,q,a:r.text});
+    s.pending+=`[App note] The AI assistant answered:\n<<<\n${String(r.text).slice(0,3000)}\n>>>\n`;
+    s.msgs.push({who:"n",text:"(used the AI assistant: "+q+")",t:at});
+    setTimeout(ask,2500);
+  }catch(e){if(S===s&&!s.ended)ae.textContent="The assistant didn't answer ("+((e&&e.code)||"error")+").";}
+  finally{if(s.assistCtrl===ctrl)s.assistCtrl=null;$("aSend").disabled=false}
+}
+
+// ---------- finish and score ----------
+function finish(why){
+  const s=S;
+  if(!s||s.ended)return;
+  const t=(s.utter+(s.partial?" "+s.partial:"")).trim();
+  if(t)s.msgs.push({who:"c",text:t,t:fmt(Date.now()-s.start)});
+  const typed=$("msg").value.trim();if(typed){s.msgs.push({who:"c",text:typed,t:fmt(Date.now()-s.start)});$("msg").value=""}
+  s.ended=true;s.why=why;s.used=Math.min(LIMIT,Date.now()-s.start);clearInterval(s.tick);clearTimeout(s.pauseT);
+  if(s.inflight)s.inflight.abort();
+  if(s.assistCtrl)s.assistCtrl.abort();
+  stopSpeaking();
+  if(dict&&(s.listening||s.starting))dict.stop().catch(()=>{});
+  s.listening=false;
+  s.finalCode=$("code").value;
+  $("room").classList.add("hide");$("score").classList.remove("hide");$("home").classList.add("hide");
+  $("sTitle").textContent=why==="time"?"Time's up. Scoring your interview…":"Scoring your interview…";
+  $("sMeta").textContent=roundLabel(s.k)+" · "+allTitle(s)+" · "+fmt(s.used)+" used · interviewer "+s.I.name+" ("+s.persona.label.toLowerCase()+", "+voiceDesc(s.I)+")";
+  $("sBody").textContent="";$("sBody").appendChild(el("p","mute","The interviewer is writing up feedback. This takes about a minute."));
+  $("sTrans").textContent=transcript(s);
+  score(s);
+}
+function transcript(s){return s.msgs.map(m=>"["+m.t+"] "+(m.who==="i"?"Interviewer":m.who==="c"?"Candidate":"Note")+": "+m.text).join("\n")}
+async function score(s){
+  const dims=DIMS[s.k];
+  const prompt=`You are a calibrated Google interviewer writing the feedback form for a mock interview (L3/L4 general SWE). Be honest and specific, like real Google feedback a hiring committee will read. Don't inflate: a partial or buggy solution, or one that needed several hints, is usually Lean No Hire or below; Strong Hire means an optimal solution, clean code, strong testing and several follow-ups handled with little help. If the candidate barely engaged, say so and rate accordingly.
+
+Round: ${roundLabel(s.k)}. Problem: ${allTitle(s)}.${s.probs&&s.probs.length>1?`
+The interviewer switched problems: ${s.probs.map((x,i)=>`PROBLEM ${i+1} "${x.p.title}" from ${x.at}${x.until?" to "+x.until:" to the end"}`).join("; ")}. Judge the work on each problem for the time it got. If the candidate said they'd seen a problem, being honest about it is fine; judge how well they really understood it. A switch after finishing a problem early is a sign of speed.`:""}
+Time used: ${fmt(s.used)} of 45:00. Ended because: ${s.why==="time"?"the 45 minutes ran out":"the candidate ended early"}.
+The interviewer played a "${s.persona.label}" character. Judge the candidate against the same bar whatever the interviewer's style, but you may note how they handled it.
+The interview may open with introductions or small talk that the interviewer started; that time is normal and not a weakness.
+The candidate spoke live; their words come from speech recognition, so ignore transcription errors (misheard words, odd punctuation) when judging communication.
+Hints the interviewer gave: ${s.hints}. New follow-ups asked: ${s.follow}.
+
+INTERVIEWER NOTES (expected clarifications, hints, follow-ups, target complexity, test cases)
+${s.probs&&s.probs.length>1?s.probs.map((x,i)=>`PROBLEM ${i+1}: ${x.p.title}\n${x.p.notes}`).join("\n\n"):s.p.notes}
+
+TRANSCRIPT ("Note" lines are app events, such as the problem being pasted, silent stretches or AI assistant use)
+${transcript(s)||"(empty)"}
+
+${talkRound(s.k)?"CANDIDATE PRIVATE NOTES (not seen by the interviewer; ignore for scoring)":"FINAL SHARED DOC (the pasted problem, then code, examples, dry runs and notes the candidate wrote. Text the interviewer typed in is listed in the transcript's \"interviewer wrote in the doc\" notes: it is not the candidate's work, and asking for an example is a normal clarification)"}
+<<<
+${(s.finalCode||"").slice(0,12000)}
+>>>
+${s.assist.length?"\nAI ASSISTANT LOG\n"+s.assist.map(a=>"["+a.t+"] Prompt: "+a.q+"\nAnswer: "+String(a.a).slice(0,1500)).join("\n\n"):""}
+
+Rate each of these dimensions on the six-step scale ${VERDICTS.join(", ")}, or "Not assessed" when the interview gave no evidence: ${dims.join("; ")}.
+Return only JSON with this shape:
+{"verdict": one of ${JSON.stringify(VERDICTS)},
+ "level": "Below L3" | "L3" | "L4" | "Above L4",
+ "headline": "one sentence summary a hiring committee would read",
+ "outcome": "one or two sentences: how far the candidate got (e.g. optimal solution coded with one bug fixed after a prompt; 2 of 4 follow-ups)",
+ "dimensions": [{"name": "...", "rating": "...", "comment": "2-3 sentences citing specific evidence from the transcript or the doc"}],
+ "strengths": ["..."],
+ "improve": ["concrete, actionable things to do differently next time"],
+ "moments": [{"time": "mm:ss", "what": "what happened", "better": "what a strong candidate would have done"}],
+ "next": "one specific thing to practice next"}`;
+  try{
+    const card=await sample.json(prompt,{modelTier:"complex",cache:false});
+    if(!card||!card.verdict)throw {code:"bad_json"};
+    s.card=card;if(S===s)renderCard(card);save(s);
+  }catch(e){
+    if(S===s){
+      $("sTitle").textContent="Scoring failed";
+      $("sBody").textContent="";const p=el("p",null,"Couldn't write the scorecard ("+((e&&e.code)||"error")+"). ");
+      const b=el("button",null,"Try scoring again");b.onclick=()=>{$("sTitle").textContent="Scoring your interview…";$("sBody").textContent="";score(s)};
+      p.appendChild(b);$("sBody").appendChild(p);
+    }
+    save(s);
+  }
+}
+function renderCard(c){
+  $("sTitle").textContent=String(c.headline||"Scorecard");
+  const b=$("sBody");b.textContent="";
+  const v=el("div","verdict");
+  v.appendChild(el("div","mute small","Overall recommendation"+(c.level?" · reads as "+c.level:"")));
+  v.appendChild(el("div","big v "+vcls(c.verdict),String(c.verdict)));
+  if(c.outcome)v.appendChild(el("p",null,String(c.outcome)));
+  const sc=el("div","scale"),idx=VERDICTS.indexOf(c.verdict);
+  VERDICTS.forEach((x,i)=>{const s=el("span",i===idx?"on":"");s.title=x;sc.appendChild(s)});
+  v.appendChild(sc);const lb=el("div","lbl");lb.append(el("span",null,"Strong No Hire"),el("span",null,"Strong Hire"));v.appendChild(lb);
+  b.appendChild(v);
+  b.appendChild(el("h2",null,"Ratings"));
+  for(const d of arr(c.dimensions)){const r=el("div","dim");const l=el("div");l.append(el("div",null,String(d.name||"")),el("div","r v "+vcls(d.rating),String(d.rating||"")));r.append(l,el("div",null,String(d.comment||"")));b.appendChild(r)}
+  const list=(h,a)=>{a=arr(a);if(!a.length)return;b.appendChild(el("h2",null,h)).style.marginTop="26px";const u=el("ul");a.forEach(x=>u.appendChild(el("li",null,String(x))));b.appendChild(u)};
+  list("What went well",c.strengths);list("Do differently next time",c.improve);
+  const ms=arr(c.moments);
+  if(ms.length){b.appendChild(el("h2",null,"Key moments")).style.marginTop="26px";
+    for(const m of ms){const r=el("div","dim"),x=el("div");x.append(el("div",null,String(m.what||"")),el("div","mute small","Stronger: "+String(m.better||"")));r.append(el("div","mono",String(m.time||"")),x);b.appendChild(r)}}
+  if(c.next){const p=el("p",null,"Practice next: "+c.next);p.style.marginTop="22px";b.appendChild(p)}
+}
+function cardText(){
+  const c=S&&S.card;if(!c)return "";
+  return [roundLabel(S.k)+": "+allTitle(S),"Verdict: "+c.verdict+(c.level?" ("+c.level+")":""),c.headline,c.outcome,"",...arr(c.dimensions).map(d=>d.name+": "+d.rating+". "+d.comment),"","Went well:",...arr(c.strengths).map(x=>"- "+x),"Do differently:",...arr(c.improve).map(x=>"- "+x),"","Practice next: "+(c.next||"")].join("\n");
+}
+async function save(s){
+  if(!db||!uid||!s||s.saved)return;s.saved=true;
+  const key=String(s.start);
+  const rec={at:s.start,round:s.k,roundLabel:roundLabel(s.k),pid:s.probs?s.probs.map(x=>x.p.id).join(","):s.p.id,title:allTitle(s),verdict:s.card?s.card.verdict:"",used:fmt(s.used),
+    interviewer:s.I.name+" ("+s.persona.label+", "+voiceDesc(s.I)+")",card:s.card?JSON.stringify(s.card):"",transcript:transcript(s).slice(0,60000),code:(s.finalCode||"").slice(0,20000)};
+  try{await db.collection("data/users/"+uid).doc(key).set(rec);history.unshift({key,...rec});renderHistory();renderBrowse();pool()}
+  catch(e){s.saved=false}
+}
+function openPast(h){
+  let c=null;try{c=h.card?JSON.parse(h.card):null}catch(e){}
+  S={k:h.round,p:{title:h.title},card:c,ended:true,saved:true,msgs:[]};
+  $("home").classList.add("hide");$("score").classList.remove("hide");
+  $("sMeta").textContent=(h.roundLabel||h.round)+" · "+h.title+" · "+new Date(h.at).toLocaleString()+(h.interviewer?" · interviewer "+h.interviewer:"");
+  $("sTrans").textContent=h.transcript||"";
+  if(c)renderCard(c);else{$("sTitle").textContent="Not scored";$("sBody").textContent=""}
+}
+$("again").addEventListener("click",()=>{S=null;$("score").classList.add("hide");$("home").classList.remove("hide");capsText();pool()});
+$("copy").addEventListener("click",()=>{const t=cardText()+"\n\nTranscript:\n"+$("sTrans").textContent;navigator.clipboard.writeText(t).then(()=>{$("copied").textContent="Copied."},()=>{$("copied").textContent="Copy was blocked by the browser."})});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.DS_Store
+
+# Real problem bank and scrape data stay local; only the template is published
+bank/*
+!bank/README.md
+!bank/problems.example.json
