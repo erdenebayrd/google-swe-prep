@@ -119,6 +119,64 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;paddi
 .aform{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:var(--bg)}
 #aq{flex:1;resize:none;height:44px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg)}
 @media(prefers-reduced-motion:reduce){.orb i,.pad.pasted{animation:none!important}}
+/* home views: Interview, Problems, Scrape status, and one problem's page */
+.htabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:18px 0 24px;overflow-x:auto}
+.htabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:10px 14px;color:var(--mute);font-weight:500;white-space:nowrap}
+.htabs button.on{color:var(--ink);border-bottom-color:var(--blue)}
+.view>.hist:first-child{margin-top:0;border-top:0;padding-top:0}
+.bfilt{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:4px 0 10px}
+.bfilt input{flex:1 1 220px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px;min-height:44px;font-size:15px}
+.prow{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:12px 6px;min-height:52px}
+.prow:hover{background:var(--panel)}
+.prow .bt{flex:1 1 320px}.prow .bm{flex:0 1 auto}
+.cat{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.02em;padding:1px 8px;border-radius:999px;background:var(--blueSoft);color:var(--blue);margin-right:8px;vertical-align:2px}
+.cat.orig{background:light-dark(#fbeedd,#3a2a17);color:light-dark(#8a4b0f,#f0b073)}
+#vProb{max-width:820px}
+.pback{border:0;background:none;padding:6px 0;color:var(--blue);font-weight:500;min-height:36px}
+.ptitle{font-size:clamp(26px,4vw,36px);line-height:1.15;margin:6px 0 8px;font-weight:600;text-wrap:balance}
+.ptags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.ptags span{font-size:13px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.pcard{border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:var(--panel);font-size:16px}
+.pcard p{margin:0 0 10px}.pcard p:last-child{margin-bottom:0}
+.psec{margin-top:22px}.psec h3{font-size:15px;font-weight:600;margin:0 0 8px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+.psec ul{margin:0;padding-left:20px}.psec li{margin:4px 0}
+.psec details{border:1px solid var(--line);border-radius:10px;padding:0 14px;margin:8px 0}
+.psec details>summary{cursor:pointer;padding:11px 0;font-weight:500}
+.psec details[open]>summary{border-bottom:1px solid var(--line);margin-bottom:10px}
+.psec details>div{padding-bottom:12px}
+.ex{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;font:14px/1.5 "IBM Plex Mono",monospace;padding:8px 0;border-bottom:1px dashed var(--line)}
+.ex:last-child{border-bottom:0}.ex b{font-weight:500;color:var(--mute)}
+.hint{border-left:3px solid var(--blue);padding:6px 12px;margin:8px 0;background:var(--bg);border-radius:0 8px 8px 0}
+.pact{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
+/* scrape status */
+.shead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:18px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;padding:4px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--mute)}
+.pill.run i{background:var(--blue);animation:pulse 1.4s ease-in-out infinite}.pill.ok i{background:var(--ok)}.pill.warn i{background:var(--red)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin-bottom:26px}
+.tile{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--panel)}
+.tile .n{font:600 30px/1.1 "IBM Plex Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.tile .l{font-size:13px;color:var(--mute);margin-top:4px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:26px;margin-bottom:28px}
+.meter{margin:10px 0 16px}.meter .t{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.meter .bar2{height:8px;border-radius:4px;background:var(--line);margin-top:6px;overflow:hidden}
+.meter .bar2 span{display:block;height:100%;background:var(--blue);border-radius:4px}
+.stab{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.stab th,.stab td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.runs .stab td:first-child{white-space:nowrap}
+.stab th{font-weight:500;color:var(--mute);font-size:13px}.stab td.r,.stab th.r{text-align:right}
+#vScrape{--s1:light-dark(#2a4dd6,#7d97ff);--s2:light-dark(#d9822b,#e76624)}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .ax{stroke:var(--line)}.chart text{fill:var(--mute);font:12px "IBM Plex Sans",system-ui,sans-serif}
+.chart text.v{fill:var(--ink);font-weight:500}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin:6px 0 0}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 10px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-100%);margin-top:-8px}
+.runs details summary{list-style:none}.runs details summary::-webkit-details-marker{display:none}
+.runs tr.rh{cursor:pointer}.runs tr.rh:hover{background:var(--panel)}
+.runs .added{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 10px}
+.runs .added button{min-height:32px;padding:3px 10px;font-size:13px;border-radius:999px}
+.dash{color:var(--mute)}
 /* score */
 #score{max-width:960px;margin:0 auto;padding:clamp(28px,5vw,56px) max(5vw,16px)}
 .verdict{border-radius:16px;padding:26px;background:var(--panel);border:1px solid var(--line);margin:18px 0 26px}
@@ -137,6 +195,8 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;paddi
 <main id="home">
   <div class="hhead"><h1>Mock interview room</h1><button id="fsHome" class="hide fsb" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Full screen</span></button></div>
   <p class="status hide" id="winNote" role="status"></p>
+  <nav class="htabs" id="htabs" aria-label="Sections"><button type="button" class="on" data-v="start">Interview</button><button type="button" data-v="bank">Problems</button><button type="button" data-v="scrape">Scrape status</button></nav>
+  <div class="view" id="vStart">
   <p class="mute" style="max-width:64ch">Pick a round and an interviewer, then talk out loud as in a real call. The interviewer pastes the problem into the shared doc, where you can write code, examples, dry runs or ideas, and they hear you and read the doc as you go. At 45:00 the interview stops and you get a Google-style scorecard. Closing the window ends the interview.</p>
   <div class="choices" role="radiogroup" aria-label="Round">
     <label class="choice on" data-r="dsa"><input type="radio" name="r" value="dsa" checked><b>Coding (DSA)</b><span class="mute small">One algorithm problem: clarify, explain, code and dry-run in the shared doc, then follow-ups until time runs out.</span></label>
@@ -157,10 +217,16 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;paddi
   <p class="mute small" id="vnote" style="margin:-6px 0 18px;max-width:80ch"></p>
   <div class="row"><button class="primary" id="start" disabled>Start 45-minute interview</button><span id="pool" class="mute small">Loading the problem bank from this project…</span></div>
   <p class="status" id="caps">Checking voice and interviewer access…</p>
-  <section class="hist" id="browse"><h2>Problem bank</h2><p class="mute small">Browse everything in this project's bank and pick one, or use the random start above.</p>
-    <div class="subs" id="btabs" style="margin:10px 0 6px"><button type="button" class="chip on" data-b="dsa">Coding</button><button type="button" class="chip" data-b="ai">AI round</button><button type="button" class="chip" data-b="beh">Googlyness</button></div>
-    <p class="mute small" id="bcount">Loading…</p><div id="blist"></div></section>
   <section class="hist" id="hist"><h2>Past interviews</h2><p class="mute small" id="histEmpty">Loading…</p><div class="scroll"><table class="hide" id="histT"><thead><tr><th>When</th><th>Round</th><th>Problem</th><th>Verdict</th><th></th></tr></thead><tbody></tbody></table></div></section>
+  </div>
+  <div class="view hide" id="vBank">
+  <section class="hist" id="browse"><h2>Problem bank</h2><p class="mute small">Everything in this project's bank. Click a problem to read it, then start an interview on it.</p>
+    <div class="subs" id="btabs" style="margin:10px 0 6px"><button type="button" class="chip on" data-b="dsa">Coding</button><button type="button" class="chip" data-b="ai">AI round</button><button type="button" class="chip" data-b="beh">Googlyness</button></div>
+    <div class="bfilt"><input id="bq" type="search" placeholder="Search titles and statements" aria-label="Search problems"><span class="subs" id="bsrc" style="margin:0"><button type="button" class="chip on" data-f="all">All</button><button type="button" class="chip" data-f="todo">Not done</button><button type="button" class="chip" data-f="orig">Claude originals</button><button type="button" class="chip" data-f="real">Reported</button></span></div>
+    <p class="mute small" id="bcount">Loading…</p><div id="blist"></div></section>
+  </div>
+  <div class="view hide" id="vProb"></div>
+  <div class="view hide" id="vScrape"><p class="mute small" id="sLoading">Loading scrape status…</p><div id="sBox"></div></div>
 </main>
 
 <div id="room" class="hide">
@@ -439,7 +505,7 @@ async function loadBank(){
     BANK=[];BEH=[];
     for(const p of list){
       const cat=str(p.category);
-      const base={source:str(p.source),id:str(p.id),title:str(p.title)||str(p.prompt).slice(0,60),company:str(p.company),reported:p.reported!==false,addedAt:str(p.addedAt),docUrl:str(p.docUrl),sourceUrl:str(p.sourceUrl),opening:str(p.prompt)};
+      const base={raw:p,source:str(p.source),id:str(p.id),title:str(p.title)||str(p.prompt).slice(0,60),company:str(p.company),reported:p.reported!==false,addedAt:str(p.addedAt),docUrl:str(p.docUrl),sourceUrl:str(p.sourceUrl),opening:str(p.prompt)};
       if(cat==="behavioral"){BEH.push({...base,theme:str(p.theme)||"General",probes:arr(p.followUps).map(str).filter(Boolean),lookingFor:str(p.lookingFor)});continue}
       if(cat!=="dsa"&&cat!=="ai")continue;
       const subs=arr(p.aiType).map(str).filter(x=>["bug","feature","fluency"].includes(x));
@@ -447,7 +513,7 @@ async function loadBank(){
     }
     bankErr=BANK.length||BEH.length?"":"The problem bank file is empty.";
   }catch(e){bankErr=e&&e.code==="not_granted"?"The app needs permission to read this project's files for its problem bank. Reload and allow it.":e&&e.code==="not_found"?"No problem bank found in this project yet (problem-bank/problems.json).":"Couldn't read the problem bank ("+((e&&e.code)||e&&e.message||"error")+").";}
-  pool();renderBrowse();
+  pool();renderBrowse();if(view==="scrape")renderScrape();
 }
 function loadHistory(){
   const empty=$("histEmpty");
@@ -508,33 +574,242 @@ function pick(){
   return from.length?rand(from):null;
 }
 
+// ---------- home views: Interview, Problems, Scrape status, one problem ----------
+let view="start",backTo="bank",scrapeT=null;
+function showView(v){
+  view=v;
+  for(const [k,id] of [["start","vStart"],["bank","vBank"],["prob","vProb"],["scrape","vScrape"]])$(id).classList.toggle("hide",k!==v);
+  document.querySelectorAll("#htabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===(v==="prob"?backTo:v)));
+  clearInterval(scrapeT);scrapeT=null;
+  if(v==="scrape"){loadScrape();scrapeT=setInterval(()=>{if(view==="scrape"&&document.visibilityState==="visible")loadScrape()},60000)}
+}
+document.querySelectorAll("#htabs button").forEach(b=>b.addEventListener("click",()=>{showView(b.dataset.v);window.scrollTo(0,0)}));
+
 // ---------- browse ----------
-let browseTab="dsa";
+let browseTab="dsa",browseFilter="all";
 function doneInfo(id){const h=history.filter(x=>x.pid===id||(x.pid||"").split(/[:,]/).includes(id));return h.length?h[0]:null}
+const dateShort=t=>{const d=new Date(t);return isNaN(d)?"":d.toLocaleDateString([], {day:"numeric",month:"short"})};
+const srcLabel=p=>p.source==="claude-original"?"Claude original":p.reported?"reported":p.source==="recalled"?"from memory, not a post":"reconstructed";
+const aiSubs=p=>(p.subs||[]).map(x=>({bug:"bug fix",feature:"feature",fluency:"fluency"})[x]).join(", ");
 function renderBrowse(){
   const box=$("blist");box.textContent="";
   document.querySelectorAll("#btabs button").forEach(b=>b.classList.toggle("on",b.dataset.b===browseTab));
-  const items=browseTab==="beh"?BEH:BANK.filter(p=>p.round===browseTab);
-  $("bcount").textContent=bankErr?bankErr:items.length+(browseTab==="beh"?" questions":" problems")+" · newest first · new ones are added every night";
+  document.querySelectorAll("#bsrc button").forEach(b=>b.classList.toggle("on",b.dataset.f===browseFilter));
+  const all=browseTab==="beh"?BEH:BANK.filter(p=>p.round===browseTab);
+  const q=$("bq").value.trim().toLowerCase();
+  const items=all.filter(p=>(browseFilter==="all"||(browseFilter==="todo"?!doneInfo(p.id):browseFilter==="orig"?p.source==="claude-original":p.source!=="claude-original"))
+    &&(!q||(p.title+" "+p.opening+" "+(p.theme||"")).toLowerCase().includes(q)));
+  const noun=browseTab==="beh"?" questions":" problems";
+  $("bcount").textContent=bankErr?bankErr:(items.length===all.length?all.length+noun:items.length+" of "+all.length+noun)+" · newest first · new ones are added every night";
   const sorted=items.map((p,i)=>({p,i})).sort((a,b)=>(b.p.addedAt||"").localeCompare(a.p.addedAt||"")||a.i-b.i).map(x=>x.p);
   for(const p of sorted){
-    const d=el("details","bi");const sm=el("summary");
-    sm.appendChild(el("span","bt",p.title));
-    const tags=[p.company,browseTab==="ai"?(p.subs||[]).map(x=>({bug:"bug fix",feature:"feature",fluency:"fluency"})[x]).join(", "):browseTab==="beh"?p.theme:"",p.source&&!["leetcode","claude-original"].includes(p.source)?p.source:"",p.source==="claude-original"?"Claude original":p.reported?"reported":p.source==="recalled"?"from memory, not a post":"reconstructed",p.addedAt?("added "+new Date(p.addedAt).toLocaleDateString([], {day:"numeric",month:"short"})):""].filter(Boolean).join(" · ");
-    sm.appendChild(el("span","mute small bm",tags));
-    const dn=doneInfo(p.id);if(dn)sm.appendChild(el("span","small v "+vcls(dn.verdict),"Done"+(dn.verdict?": "+dn.verdict:"")));
-    d.appendChild(sm);
-    const body=el("div","bb");
-    const pv=el("div");renderText(pv,p.opening);body.appendChild(pv);
-    const row=el("div","row");
-    const go=el("button","primary",browseTab==="beh"?"Start with this question":"Interview me on this");
-    go.disabled=!sample;go.onclick=()=>startWith(browseTab==="beh"?behSession(p):p);row.appendChild(go);
-    for(const [u,l] of [[p.docUrl,"Open doc"],[p.sourceUrl,"Source post"]]){if(/^https:\/\//.test(u)){const a=el("a","small",l);a.href=u;a.target="_blank";a.rel="noopener";row.appendChild(a)}}
-    body.appendChild(row);d.appendChild(body);box.appendChild(d);
+    const row=el("button","prow");row.type="button";row.dataset.id=p.id;
+    const t=el("span","bt");if(p.source==="claude-original")t.appendChild(el("span","cat orig","Original"));t.appendChild(document.createTextNode(p.title));row.appendChild(t);
+    const tags=[p.company,browseTab==="ai"?aiSubs(p):browseTab==="beh"?p.theme:"",p.source&&!["leetcode","claude-original"].includes(p.source)?p.source:"",srcLabel(p),p.addedAt?"added "+dateShort(p.addedAt):""].filter(Boolean).join(" · ");
+    row.appendChild(el("span","mute small bm",tags));
+    const dn=doneInfo(p.id);if(dn)row.appendChild(el("span","small v "+vcls(dn.verdict),"Done"+(dn.verdict?": "+dn.verdict:"")));
+    row.onclick=()=>openProblem(p.id,"bank");
+    box.appendChild(row);
   }
-  if(!items.length&&!bankErr)box.appendChild(el("p","mute small","Nothing here yet."));
+  if(!items.length&&!bankErr)box.appendChild(el("p","mute small",all.length?"Nothing matches.":"Nothing here yet."));
 }
 document.querySelectorAll("#btabs button").forEach(b=>b.addEventListener("click",()=>{browseTab=b.dataset.b;renderBrowse()}));
+document.querySelectorAll("#bsrc button").forEach(b=>b.addEventListener("click",()=>{browseFilter=b.dataset.f;renderBrowse()}));
+$("bq").addEventListener("input",()=>renderBrowse());
+
+// ---------- one problem's page ----------
+// Shows what a candidate may read. Hints open one at a time; anything that would spoil the interview
+// (examples, the interviewer's clarification answers, follow-ups) is folded. DSA never shows a solution,
+// and the interviewer's private notes are never shown.
+function findProblem(id){return BANK.find(p=>p.id===id)||BEH.find(p=>p.id===id)||null}
+function fold(parent,label,fill,open){const d=el("details");if(open)d.open=true;d.appendChild(el("summary",null,label));const b=el("div");fill(b);d.appendChild(b);parent.appendChild(d);return d}
+function sec(parent,title){const s=el("section","psec");if(title)s.appendChild(el("h3",null,title));parent.appendChild(s);return s}
+function listUl(parent,items){const ul=el("ul");items.forEach(x=>ul.appendChild(el("li",null,x)));parent.appendChild(ul)}
+function openProblem(id,from){
+  const p=findProblem(id);if(!p)return;
+  backTo=from||"bank";
+  const raw=p.raw||{},isBeh=!p.round,isDsa=p.round==="dsa",box=$("vProb");box.textContent="";
+  const back=el("button","pback",backTo==="scrape"?"← Scrape status":"← All problems");back.type="button";back.onclick=()=>{showView(backTo);window.scrollTo(0,0)};box.appendChild(back);
+  box.appendChild(el("h2","ptitle",p.title));
+  const tags=el("div","ptags");
+  [isBeh?"Googlyness":isDsa?"Coding (DSA)":"AI round",p.round==="ai"?aiSubs(p):"",isBeh?p.theme:"",p.company,srcLabel(p),p.addedAt?"added "+dateShort(p.addedAt):""].filter(Boolean).forEach(t=>tags.appendChild(el("span",null,t)));
+  const dn=doneInfo(p.id);if(dn)tags.appendChild(el("span","v "+vcls(dn.verdict),"Done"+(dn.verdict?": "+dn.verdict:"")));
+  box.appendChild(tags);
+  const card=el("div","pcard");renderText(card,unquote(p.opening));box.appendChild(card);
+  const cl=arr(raw.clarifications).filter(c=>c&&typeof c==="object");
+  const facts=cl.filter(c=>!str(c.q)).map(c=>str(c.a)).filter(Boolean),qa=cl.filter(c=>str(c.q)&&str(c.a));
+  if(facts.length)listUl(sec(box,"Details"),facts);
+  if(str(raw.starterCode)){const s=sec(box,"Starter code");const pre=el("pre",null,str(raw.starterCode));s.appendChild(pre)}
+  const tc=arr(raw.testCases).filter(t=>t&&typeof t==="object"&&str(t.input));
+  const more=sec(box,"");
+  if(tc.length)fold(more,"Examples ("+tc.length+")",b=>tc.forEach(t=>{const r=el("div","ex");r.appendChild(el("b",null,"in"));r.appendChild(el("span",null,str(t.input)));if(str(t.expected)){r.appendChild(el("b",null,"out"));r.appendChild(el("span",null,str(t.expected)))}b.appendChild(r)}));
+  if(qa.length)fold(more,"Clarifying questions and answers ("+qa.length+"). Try asking your own first",b=>qa.forEach(c=>{const d=el("p");d.appendChild(el("b",null,"Q: "+unquote(str(c.q))));d.appendChild(el("br"));d.appendChild(document.createTextNode("A: "+unquote(str(c.a))));b.appendChild(d)}));
+  const hints=arr(raw.hints).map(str).filter(Boolean);
+  if(hints.length){
+    const s=sec(box,"Hints"),wrap=el("div");s.appendChild(wrap);let shown=0;
+    const btn=el("button","chip","Show hint 1 of "+hints.length);btn.type="button";
+    btn.onclick=()=>{wrap.appendChild(el("div","hint",(shown+1)+". "+unquote(hints[shown])));shown++;if(shown>=hints.length)btn.remove();else btn.textContent="Show hint "+(shown+1)+" of "+hints.length};
+    s.appendChild(btn);
+  }
+  const fu=arr(raw.followUps).map(x=>unquote(str(x).replace(/^\(added\)\s*/,""))).filter(Boolean);
+  const later=sec(box,"");
+  if(fu.length)fold(later,(isBeh?"Probing follow-ups (":"Follow-ups the interviewer may ask (")+fu.length+")",b=>listUl(b,fu));
+  if(str(raw.pasteLater))fold(later,"Pasted into the doc later in the interview",b=>b.appendChild(el("pre",null,str(raw.pasteLater))));
+  if(isBeh&&str(raw.lookingFor))fold(later,"What the interviewer looks for",b=>renderText(b,str(raw.lookingFor)));
+  if(!isDsa&&str(raw.solution))fold(later,isBeh?"Example answer":"Model answer",b=>renderText(b,str(raw.solution)));
+  const act=el("div","pact");
+  const go=el("button","primary",isBeh?"Start with this question":"Interview me on this");go.type="button";
+  go.disabled=!sample;go.onclick=()=>startWith(isBeh?behSession(p):p);act.appendChild(go);
+  for(const [u,l] of [[p.docUrl,"Open doc"],[p.sourceUrl,"Source post"]]){if(/^https:\/\//.test(u)){const a=el("a","small",l);a.href=u;a.target="_blank";a.rel="noopener";act.appendChild(a)}}
+  if(!sample)act.appendChild(el("span","mute small","Interviews need Claude access in this view."));
+  box.appendChild(act);
+  showView("prob");window.scrollTo(0,0);
+}
+
+// ---------- scrape status ----------
+// Reads scrape/state.json, which the nightly and hourly scrape runs write after every batch.
+// Per batch: at, trigger, source, added[ids], originals, scraped, docs; and, from Dec 2026 on,
+// skipped[{id,reason}], deferred[{id,reason}], failed[{id,reason}] (older batches don't have them: shown as –).
+const STATE_PATH="scrape/state.json";
+let SCRAPE=null,scrapeErr="",runsAll=false;
+async function loadScrape(){
+  if(!files){scrapeErr="This view can't read the project's files. Open the app from the Google SWE prep project in the Claude app.";renderScrape();return}
+  try{const r=await files.read(STATE_PATH);SCRAPE=JSON.parse(new TextDecoder().decode(r.bytes));scrapeErr=""}
+  catch(e){SCRAPE=null;scrapeErr=e&&e.code==="not_found"?"No scrape has saved its status yet (scrape/state.json).":e&&e.code==="not_granted"?"The app needs permission to read this project's files. Reload and allow it.":"Couldn't read the scrape status ("+((e&&e.code)||e&&e.message||"error")+")."}
+  try{await loadBank()}catch(e){}
+  renderScrape();
+}
+const ago=t=>{const ms=Date.now()-new Date(t);if(isNaN(ms))return "";const m=Math.round(ms/60000);return m<1?"just now":m<60?m+" min ago":m<48*60?Math.round(m/60)+" h ago":Math.round(m/1440)+" days ago"};
+const when=t=>{const d=new Date(t);return isNaN(d)?"":d.toLocaleString([], {day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})};
+const ids=v=>Array.isArray(v)?v.map(x=>x&&typeof x==="object"?{id:str(x.id||x.post||x.title),reason:str(x.reason||x.why)}:{id:str(x),reason:""}):v&&typeof v==="object"?Object.entries(v).map(([k,r])=>({id:k,reason:str(r)})):[];
+const trigLabel=t=>{t=str(t);return !t?"Nightly":/idle/.test(t)?"Idle-hour batch":/hand/.test(t)?"Nightly (by hand)":/resume/.test(t)?"Resumed run":/nightly/.test(t)?"Nightly":t};
+const postUrl=id=>/^\d{5,}$/.test(id)?"https://leetcode.com/discuss/post/"+id+"/":"";
+function tile(parent,n,l){const t=el("div","tile");t.appendChild(el("div","n",String(n)));t.appendChild(el("div","l",l));parent.appendChild(t)}
+function meter(parent,label,a,b,note){
+  const m=el("div","meter"),t=el("div","t");t.appendChild(el("span",null,label));t.appendChild(el("span","mute",b?a+" of "+b+" ("+Math.floor(100*a/b)+"%)":String(a)));m.appendChild(t);
+  const bar=el("div","bar2"),f=el("span");f.style.width=(b?Math.min(100,100*a/b):0)+"%";bar.appendChild(f);m.appendChild(bar);
+  if(note)m.appendChild(el("div","mute small",note));parent.appendChild(m);
+}
+function idList(parent,items,empty){
+  if(!items.length){parent.appendChild(el("p","mute small",empty));return}
+  const tb=el("table","stab");const h=tb.createTHead().insertRow();["Post","Reason"].forEach(x=>h.appendChild(el("th",null,x)));const body=tb.createTBody();
+  for(const it of items){const r=body.insertRow(),c=r.insertCell(),u=postUrl(it.id);if(u){const a=el("a",null,it.id);a.href=u;a.target="_blank";a.rel="noopener";c.appendChild(a)}else c.textContent=it.id;r.insertCell().textContent=it.reason||"–"}
+  parent.appendChild(tb);
+}
+function dayChart(parent,batches){
+  const key=t=>{const d=new Date(t);return isNaN(d)?"":d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+  const days=new Map();
+  for(const b of batches){const k=key(b.at);if(!k)continue;const ad=arr(b.added).map(str);
+    const o=typeof b.originals==="number"?b.originals:ad.filter(x=>/-orig-/.test(x)).length,s=typeof b.scraped==="number"?b.scraped:ad.length-o;
+    const d=days.get(k)||{o:0,s:0};d.o+=o;d.s+=s;days.set(k,d)}
+  const ks=[...days.keys()].sort().slice(-14);if(!ks.length){parent.appendChild(el("p","mute small","No batches yet."));return}
+  const W=460,H=210,top=20,bot=28,max=Math.max(...ks.map(k=>days.get(k).o+days.get(k).s),1),bw=Math.min(44,(W-20)/ks.length-6);
+  const NS="http://www.w3.org/2000/svg",mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+  const wrap=el("div","chart"),svg=mk("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":"Problems added per day, Claude originals and scraped"});
+  svg.appendChild(mk("line",{x1:0,x2:W,y1:H-bot,y2:H-bot,class:"ax"}));
+  const tip=el("div","tip hide");
+  ks.forEach((k,i)=>{
+    const d=days.get(k),x=10+i*((W-20)/ks.length)+((W-20)/ks.length-bw)/2,sc=(H-top-bot)/max;
+    const hs=d.s*sc,ho=d.o*sc,y0=H-bot;
+    const g=mk("g",{});
+    // scraped at the base, originals on top, 2px surface gap between them; rounded top end only
+    if(hs>0)g.appendChild(mk("path",{d:barPath(x,y0-hs,bw,hs,ho>0?0:4),fill:"var(--s1)"}));
+    if(ho>0)g.appendChild(mk("path",{d:barPath(x,y0-hs-ho-(hs>0?2:0),bw,ho,4),fill:"var(--s2)"}));
+    const tot=mk("text",{x:x+bw/2,y:y0-hs-ho-(hs>0&&ho>0?2:0)-6,"text-anchor":"middle",class:"v"});tot.textContent=d.o+d.s;g.appendChild(tot);
+    const dt=new Date(k+"T12:00:00");const lb=mk("text",{x:x+bw/2,y:H-8,"text-anchor":"middle"});lb.textContent=dt.toLocaleDateString([], {day:"numeric",month:"short"});g.appendChild(lb);
+    const hit=mk("rect",{x:x-3,y:top-10,width:bw+6,height:H-bot-top+10,fill:"transparent"});g.appendChild(hit);
+    hit.addEventListener("pointerenter",()=>{tip.textContent=dt.toLocaleDateString([], {weekday:"short",day:"numeric",month:"short"})+": "+(d.o+d.s)+" added · "+d.s+" scraped · "+d.o+" Claude originals";tip.style.left=(100*(x+bw/2)/W)+"%";tip.style.top=(100*(y0-hs-ho-14)/H)+"%";tip.classList.remove("hide")});
+    hit.addEventListener("pointerleave",()=>tip.classList.add("hide"));
+    svg.appendChild(g);
+  });
+  wrap.appendChild(svg);wrap.appendChild(tip);parent.appendChild(wrap);
+  const lg=el("div","legend");for(const [c,l] of [["var(--s1)","Scraped (reported questions)"],["var(--s2)","Claude originals"]]){const s=el("span");const i=el("i");i.style.background=c;s.appendChild(i);s.appendChild(document.createTextNode(l));lg.appendChild(s)}
+  parent.appendChild(lg);
+}
+function barPath(x,y,w,h,r){r=Math.min(r,h,w/2);return `M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`}
+function renderScrape(){
+  const box=$("sBox");if(!box)return;box.textContent="";
+  $("sLoading").textContent=scrapeErr||"";$("sLoading").classList.toggle("hide",!scrapeErr&&!!SCRAPE);
+  if(!SCRAPE){if(!scrapeErr)$("sLoading").textContent="Loading scrape status…";return}
+  const st=SCRAPE,batches=arr(st.batches).filter(b=>b&&typeof b==="object").slice().sort((a,b)=>str(b.at).localeCompare(str(a.at)));
+  const status=str(st.status),last=batches[0];
+  const head=el("div","shead"),pill=el("span","pill "+(status==="running"?"run":status==="complete"?"ok":"warn"));pill.appendChild(el("i"));
+  pill.appendChild(document.createTextNode(status==="running"?"Running now":status==="complete"?"Idle, last run finished":status==="incomplete"?"Paused by the usage limit":status==="blocked"?"Blocked":status||"Unknown"));
+  head.appendChild(pill);
+  const bits=[];
+  if(status==="running"&&st.runStartedAt)bits.push("started "+when(st.runStartedAt));
+  if(status==="incomplete")bits.push("resumes on the next hourly check after the limit resets");
+  if(last)bits.push("last batch "+ago(last.at)+" ("+when(last.at)+")");
+  bits.push("nightly at 12:30 AM Sydney, plus idle-hour batches");
+  head.appendChild(el("span","mute small",bits.join(" · ")));
+  const rf=el("button","chip","Refresh");rf.type="button";rf.onclick=()=>loadScrape();head.appendChild(rf);
+  box.appendChild(head);
+  if(str(st.statusNote))box.appendChild(el("p","small",str(st.statusNote)));
+
+  const raws=[...BANK,...BEH].map(p=>p.raw||{}),total=raws.length;
+  const skipped=ids(st.skipped),deferred=ids(st.deferred);
+  const failed=[];batches.forEach(b=>ids(b.failed).forEach(x=>failed.push({...x,at:b.at})));
+  const queue=Object.values(st.candidateQueue&&typeof st.candidateQueue==="object"?st.candidateQueue:{}).reduce((t,v)=>t+arr(v).length,0);
+  const tiles=el("div","tiles");
+  tile(tiles,total,"problems in the bank");
+  if(typeof st.nightStart==="number"&&total>=st.nightStart)tile(tiles,"+"+(total-st.nightStart),"since the last nightly run began");
+  tile(tiles,batches.reduce((t,b)=>t+arr(b.added).length,0),"added over "+batches.length+" batches");
+  tile(tiles,skipped.length,"posts skipped");
+  tile(tiles,deferred.length,"posts deferred (blocked, retried later)");
+  tile(tiles,failed.length,"failed items");
+  box.appendChild(tiles);
+
+  const grid=el("div","sgrid");
+  const left=el("div");left.appendChild(el("h2",null,"Added per day"));dayChart(left,batches);grid.appendChild(left);
+  const right=el("div");right.appendChild(el("h2",null,"Progress"));
+  const uc=st.userCompilation&&typeof st.userCompilation==="object"?st.userCompilation:null;
+  if(uc&&uc.lines)meter(right,"Your Google compilation (lines read)",Math.min(uc.processedUpToLine||0,uc.lines),uc.lines);
+  const ms=st.macSync&&typeof st.macSync==="object"?st.macSync:null;
+  if(ms)meter(right,"Copied to the bank on your Mac",Math.min(ms.syncedCount||0,total),total,ms.at?"last copy "+ago(ms.at):"");
+  right.appendChild(el("p","small",queue+" posts queued from other sources after the compilation"+(uc&&uc.lines?", "+Math.max(0,uc.lines-(uc.processedUpToLine||0))+" compilation lines to go":"")+"."));
+  grid.appendChild(right);box.appendChild(grid);
+
+  // bank by round and source
+  const bs=sec(box,"");bs.className="hist";bs.appendChild(el("h2",null,"What's in the bank"));
+  const cats=[["dsa","Coding (DSA)"],["ai","AI round"],["behavioral","Googlyness"]],cols=[["orig","Claude originals"],["scr","Scraped"],["early","From the first docs"]];
+  const kindOf=r=>str(r.source)==="claude-original"?"orig":str(r.source)?"scr":"early";
+  const tb=el("table","stab"),hr=tb.createTHead().insertRow();hr.appendChild(el("th",null,"Round"));cols.forEach(c=>hr.appendChild(el("th","r",c[1])));hr.appendChild(el("th","r","Total"));
+  const body=tb.createTBody();
+  for(const [c,l] of [...cats,["*","All"]]){const r=body.insertRow();r.insertCell().textContent=l;const rs=raws.filter(x=>c==="*"||str(x.category)===c);
+    cols.forEach(([k])=>{const td=r.insertCell();td.className="r";td.textContent=rs.filter(x=>kindOf(x)===k).length});const td=r.insertCell();td.className="r";td.textContent=rs.length;if(c==="*")r.style.fontWeight="600"}
+  bs.appendChild(tb);
+
+  // batches
+  const rsec=sec(box,"");rsec.className="hist runs";rsec.appendChild(el("h2",null,"Batches"));
+  rsec.appendChild(el("p","mute small","Newest first, in your time zone. Click a batch to see what it added."));
+  const t=el("table","stab"),h=t.createTHead().insertRow();
+  [["When"],["Run"],["Source"],["Added","r"],["Skipped","r"],["Deferred","r"],["Failed","r"]].forEach(([x,c])=>h.appendChild(el("th",c||null,x)));
+  const tbody=t.createTBody();
+  const shown=runsAll?batches:batches.slice(0,25);
+  for(const b of shown){
+    const r=tbody.insertRow();r.className="rh";r.tabIndex=0;
+    const ad=arr(b.added).map(str).filter(Boolean),o=typeof b.originals==="number"?b.originals:ad.filter(x=>/-orig-/.test(x)).length;
+    r.insertCell().textContent=when(b.at);r.insertCell().textContent=trigLabel(b.trigger);r.insertCell().textContent=str(b.source)||"–";
+    const a=r.insertCell();a.className="r";a.textContent=ad.length+(ad.length?" ("+o+" orig)":"");
+    for(const f of ["skipped","deferred","failed"]){const c=r.insertCell();c.className="r";if(f in b)c.textContent=ids(b[f]).length;else{c.textContent="–";c.classList.add("dash");c.title="Not recorded for this batch"}}
+    const dr=tbody.insertRow();dr.className="hide";const dc=dr.insertCell();dc.colSpan=7;
+    const chips=el("div","added");
+    for(const id of ad){const p=findProblem(id);const bt=el("button",null,p?p.title:id);bt.type="button";if(p)bt.onclick=e=>{e.stopPropagation();openProblem(id,"scrape")};else bt.disabled=true;chips.appendChild(bt)}
+    if(!ad.length)chips.appendChild(el("span","mute small","Nothing added."));
+    dc.appendChild(chips);
+    if(str(b.docs))dc.appendChild(el("p","mute small","Docs: "+str(b.docs)));
+    for(const f of ["skipped","deferred","failed"]){const l=ids(b[f]);if(l.length)dc.appendChild(el("p","small",f[0].toUpperCase()+f.slice(1)+": "+l.map(x=>x.id+(x.reason?" ("+x.reason+")":"")).join("; ")))}
+    const tog=()=>dr.classList.toggle("hide");r.onclick=tog;r.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tog()}};
+  }
+  rsec.appendChild(t);
+  if(batches.length>25){const m=el("button","chip",runsAll?"Show the latest 25":"Show all "+batches.length+" batches");m.type="button";m.style.marginTop="10px";m.onclick=()=>{runsAll=!runsAll;renderScrape()};rsec.appendChild(m)}
+
+  const ssec=sec(box,"");ssec.className="hist";ssec.appendChild(el("h2",null,"Skipped, deferred and failed"));
+  fold(ssec,"Skipped posts ("+skipped.length+")",b=>idList(b,skipped,"None."));
+  fold(ssec,"Deferred posts ("+deferred.length+"), retried when your computer's browser is reachable",b=>idList(b,deferred,"None waiting."));
+  fold(ssec,"Failed items ("+failed.length+")",b=>idList(b,failed,"None recorded."));
+}
+
 function renderText(box,t){
   box.textContent="";
   String(t).split(/```/).forEach((part,i)=>{
@@ -752,6 +1027,7 @@ $("testVoice").addEventListener("click",()=>{
 
 function startWith(p){
   if(!p||!sample||(S&&!S.ended))return;
+  showView("start");
   const k=kind(p),I=preview&&preview.key===setupKey()&&Date.now()-preview.at<15*60000?preview.I:makeInterviewer(engineNow()),engine=I.engine;
   preview=null;rememberPick(I);
   if(engine==="mac"){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}catch(e){}}
