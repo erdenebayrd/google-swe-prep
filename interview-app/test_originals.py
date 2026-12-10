@@ -23,16 +23,17 @@ async def main():
         b=await p.chromium.launch(**chrome())
         pg=await b.new_page(viewport={"width":1100,"height":900});errs=[];pg.on("pageerror",lambda e:errs.append(str(e)))
         await pg.clock.install();await pg.goto(url("l_orig.html"));await pg.clock.run_for(800)
+        await pg.click("#htabs button[data-v=bank]")
         for tab,title in [("dsa","Meeting rooms with priorities"),("ai","Fix the flaky LRU cache"),("beh","Disagreeing on a design")]:
             await pg.click(f"#btabs button[data-b={tab}]")
-            rows=await pg.eval_on_selector_all("#blist summary","s=>s.map(x=>x.textContent)")
-            hit=[r for r in rows if r.startswith(title)]
+            rows=await pg.eval_on_selector_all("#blist .prow","s=>s.map(x=>x.textContent)")
+            hit=[r for r in rows if r.removeprefix("Original").startswith(title)]
             print(tab,"| first row:",rows[0][:110]," | count line:",await pg.text_content("#bcount"))
             good=bool(hit) and "Claude original" in hit[0] and "reconstructed" not in hit[0] and "claude-original" not in hit[0]
             check(tab+": original shows, labelled 'Claude original'",good,hit[:1])
         # a scraped one keeps its old label
         await pg.click("#btabs button[data-b=dsa]")
-        rows=await pg.eval_on_selector_all("#blist summary","s=>s.map(x=>x.textContent)")
+        rows=await pg.eval_on_selector_all("#blist .prow","s=>s.map(x=>x.textContent)")
         print("scraped example:",[r for r in rows if "reported" in r][:1])
         # random pool counts the originals
         print("pool:",await pg.text_content("#pool"))
