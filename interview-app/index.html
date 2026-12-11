@@ -134,6 +134,7 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;paddi
 .cat.orig{background:light-dark(#fbeedd,#3a2a17);color:light-dark(#8a4b0f,#f0b073)}
 #vProb{max-width:820px}
 .pback{border:0;background:none;padding:6px 0;color:var(--blue);font-weight:500;min-height:36px}
+.plink{border:0;background:none;padding:0;min-height:0;color:var(--blue);font:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .ptitle{font-size:clamp(26px,4vw,36px);line-height:1.15;margin:6px 0 8px;font-weight:600;text-wrap:balance}
 .ptags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
 .ptags span{font-size:13px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
@@ -494,6 +495,8 @@ function notesFor(p){
   const tc=arr(p.testCases).filter(t=>t&&typeof t==="object").map(t=>str(t.input)+(str(t.expected)?" -> "+str(t.expected):""));
   if(tc.length)out.push("Test cases with verified expected answers (use them to check the candidate's examples and dry runs; offer one only if they ask):\n- "+tc.join("\n- "));
   if(str(p.solution))out.push("Model answer (private, never reveal or paraphrase it to the candidate):\n"+str(p.solution));
+  const fs=arr(p.followUpSolutions).map(str);
+  if(fs.some(Boolean))out.push("Model answers to the follow-ups (private, same order as the follow-ups; use them to judge answers, never reveal):\n"+fs.map((x,i)=>x?(i+1)+". "+x:"").filter(Boolean).join("\n"));
   if(str(p.interviewerNotes))out.push("Other private notes:\n"+str(p.interviewerNotes));
   return out.join("\n\n");
 }
@@ -514,7 +517,7 @@ async function loadBank(){
     }
     bankErr=BANK.length||BEH.length?"":"The problem bank file is empty.";
   }catch(e){bankErr=e&&e.code==="not_granted"?"The app needs permission to read this project's files for its problem bank. Reload and allow it.":e&&e.code==="not_found"?"No problem bank found in this project yet (problem-bank/problems.json).":"Couldn't read the problem bank ("+((e&&e.code)||e&&e.message||"error")+").";}
-  pool();renderBrowse();if(view==="scrape")renderScrape();
+  pool();renderBrowse();if(history.length)renderHistory();if(view==="scrape")renderScrape();
 }
 function loadHistory(){
   const empty=$("histEmpty");
@@ -531,7 +534,10 @@ function renderHistory(){
   for(const h of history.slice(0,30)){
     const tr=tb.insertRow();
     const cells=[new Date(h.at).toLocaleString([], {dateStyle:"medium",timeStyle:"short"}),h.roundLabel||h.round,h.title,h.verdict||"Not scored"];
-    cells.forEach((c,i)=>{const td=tr.insertCell();td.textContent=c||"";if(i===3){td.className="v "+vcls(c)}});
+    cells.forEach((c,i)=>{const td=tr.insertCell();td.textContent=c||"";if(i===3){td.className="v "+vcls(c)}
+      // Problem names open that problem's page, to practise it again. A switched interview links each of its problems.
+      if(i===2){const ps=[...new Set(str(h.pid).split(/[:,]/))].map(findProblem).filter(Boolean);
+        if(ps.length){td.textContent="";ps.forEach((p,j)=>{if(j)td.appendChild(document.createTextNode(", "));const a=el("button","plink",p.title);a.type="button";a.title="Open this problem to practise it again";a.onclick=()=>openProblem(p.id,"start");td.appendChild(a)})}}});
     const td=tr.insertCell();const b=document.createElement("button");b.textContent="Open";b.className="chip";b.onclick=()=>openPast(h);td.appendChild(b);
   }
 }
@@ -620,7 +626,7 @@ $("bq").addEventListener("input",()=>renderBrowse());
 
 // ---------- one problem's page ----------
 // Shows what a candidate may read. Hints open one at a time; anything that would spoil the interview
-// (examples, the interviewer's clarification answers, follow-ups) is folded. DSA never shows a solution,
+// (examples, the interviewer's clarification answers, follow-ups, solutions) is folded. DSA shows its solutions folded,
 // and the interviewer's private notes are never shown.
 function findProblem(id){return BANK.find(p=>p.id===id)||BEH.find(p=>p.id===id)||null}
 function fold(parent,label,fill,open){const d=el("details");if(open)d.open=true;d.appendChild(el("summary",null,label));const b=el("div");fill(b);d.appendChild(b);parent.appendChild(d);return d}
@@ -630,7 +636,7 @@ function openProblem(id,from){
   const p=findProblem(id);if(!p)return;
   backTo=from||"bank";
   const raw=p.raw||{},isBeh=!p.round,isDsa=p.round==="dsa",box=$("vProb");box.textContent="";
-  const back=el("button","pback",backTo==="scrape"?"← Scrape status":"← All problems");back.type="button";back.onclick=()=>{showView(backTo);window.scrollTo(0,0)};box.appendChild(back);
+  const back=el("button","pback",backTo==="scrape"?"← Scrape status":backTo==="start"?"← Past interviews":"← All problems");back.type="button";back.onclick=()=>{showView(backTo);if(backTo==="start")$("hist").scrollIntoView();else window.scrollTo(0,0)};box.appendChild(back);
   box.appendChild(el("h2","ptitle",p.title));
   const tags=el("div","ptags");
   [isBeh?"Googlyness":isDsa?"Coding (DSA)":"AI round",p.round==="ai"?aiSubs(p):"",isBeh?p.theme:"",p.company,srcLabel(p),p.addedAt?"added "+dateShort(p.addedAt):""].filter(Boolean).forEach(t=>tags.appendChild(el("span",null,t)));
@@ -658,6 +664,10 @@ function openProblem(id,from){
   if(str(raw.pasteLater))fold(later,"Pasted into the doc later in the interview",b=>b.appendChild(el("pre",null,str(raw.pasteLater))));
   if(isBeh&&str(raw.lookingFor))fold(later,"What the interviewer looks for",b=>renderText(b,str(raw.lookingFor)));
   if(!isDsa&&str(raw.solution))fold(later,isBeh?"Example answer":"Model answer",b=>renderText(b,str(raw.solution)));
+  // DSA (from Dec 11 2026): an explained optimal solution and one per follow-up (followUpSolutions, same order as followUps), folded.
+  if(isDsa&&str(raw.solution))fold(later,"Optimal solution",b=>{b.className="sol";renderText(b,str(raw.solution))});
+  const fus=arr(raw.followUpSolutions).map(str);
+  if(isDsa&&fus.some(Boolean))fold(later,"Follow-up solutions ("+fus.filter(Boolean).length+")",b=>{b.className="sol";fus.forEach((x,i)=>{if(x)fold(b,fu[i]||"Follow-up "+(i+1),c=>renderText(c,x))})});
   const act=el("div","pact");
   const go=el("button","primary",isBeh?"Start with this question":"Interview me on this");go.type="button";
   go.disabled=!sample;go.onclick=()=>startWith(isBeh?behSession(p):p);act.appendChild(go);
