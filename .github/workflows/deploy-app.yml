@@ -8,7 +8,7 @@
 name: Deploy app
 on:
   push:
-    branches: [main]
+    branches: [main, claude/run-tests-on-github]  # TEMP: test branch, removed before merge
   workflow_dispatch:
 concurrency:
   group: deploy-app-${{ github.ref }}
