@@ -448,8 +448,8 @@
   "sourcePostId": "",
   "reported": false,
   "addedAt": "2026-12-01T00:00:00Z",
-  "title": "Fix the off-by-one in paging",
-  "prompt": "Here is some code. Fix the off-by-one in paging. Talk through what you would change and why.",
+  "title": "Word picker",
+  "prompt": "Here is a small word picker. It should return words that use only the given letters, but it returns nothing. Find the bug, then add a feature to limit the word length.",
   "clarifications": [],
   "followUps": [
    "How would you test it?",
@@ -468,7 +468,7 @@
    "feature"
   ],
   "pasteLater": null,
-  "starterCode": "def page(items, size, n):\n    start = n * size\n    return items[start:start + size - 1]\n"
+  "starterCode": "def mask(word):\n    m = 0\n    for ch in word:\n        m |= 1 << (ord(ch) - 97)\n    return m\n\ndef pick(words, letters):\n    allowed = mask(letters)\n    return [w for w in words if mask(w) | allowed == 0]\n"
  },
  {
   "id": "test-ai-2",
