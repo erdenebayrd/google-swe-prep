@@ -24,7 +24,9 @@ python interview-app/run_tests.py            # every test; exits 1 if any fails
 python interview-app/run_tests.py switch doc # only test_switch.py and test_doc.py
 ```
 
-The tests load `interview-app/index.html` with a mocked Claude runtime. They use the first bank they find: `$BANK_JSON`, then `bank/problems.json`, then the Claude project copy, then `bank/problems.example.json`. Several tests need a real bank with a few DSA, AI and behavioral problems, so the example alone isn't enough. Generated test pages go to a temp folder. See `interview-app/testenv.py` for all the options.
+The tests load `interview-app/index.html` with a mocked Claude runtime. They use the first bank they find: `$BANK_JSON`, then `bank/problems.json`, then the Claude project copy, then `bank/problems.example.json`. Several tests need a real bank with a few DSA, AI and behavioral problems, so the example alone isn't enough. `interview-app/testdata/problems.test.json` is a small made-up list that passes all tests; GitHub uses it.
+
+On every push to `main`, GitHub runs all tests (`.github/workflows/deploy-app.yml`). If they pass, the `app-tested` branch moves to that commit and Claude's hourly check in Duet publishes the app from it. If they fail, GitHub opens or updates a `test-failure` issue and nothing is published. Generated test pages go to a temp folder. See `interview-app/testenv.py` for all the options.
 
 ## Updates
 

@@ -1,0 +1,716 @@
+[
+ {
+  "id": "test-dsa-1",
+  "category": "dsa",
+  "company": "Google",
+  "source": "claude-original",
+  "sourceUrl": "",
+  "sourcePostId": "",
+  "reported": false,
+  "addedAt": "2026-12-01T00:00:00Z",
+  "title": "Two numbers that add up",
+  "prompt": "Given a list of whole numbers and a target, return the positions of two numbers that add up to the target.",
+  "clarifications": [
+   {
+    "q": "Can the input be empty?",
+    "a": "Yes, return an empty answer."
+   },
+   {
+    "q": "",
+    "a": "All values fit in normal integers."
+   }
+  ],
+  "followUps": [
+   "What if the input is too big for memory?",
+   "What if many queries come at once?",
+   "Can you do it with less extra space?"
+  ],
+  "hints": [
+   "Think about what you need to remember as you go.",
+   "A hash map or a queue may help.",
+   "Try a small example by hand first."
+  ],
+  "solution": "Approach: test solution for two numbers that add up. Walk the input once and keep what you need in a map.\nComplexity: O(n) time, O(n) space.\n```python\ndef solve(xs):\n    seen = {}\n    for i, x in enumerate(xs):\n        seen[x] = i\n    return seen\n```",
+  "testCases": [
+   {
+    "input": "[1, 2, 3]",
+    "expected": "3"
+   },
+   {
+    "input": "[]",
+    "expected": "0"
+   }
+  ],
+  "docUrl": "",
+  "interviewerNotes": "Test entry for the automatic app tests. Target complexity: O(n).",
+  "followUpSolutions": [
+   "Stream the input in parts and keep a small summary.",
+   "Group the queries and answer them together.",
+   "Reuse the input array to save space."
+  ],
+  "difficulty": "medium",
+  "topics": [
+   "arrays",
+   "hashing"
+  ]
+ },
+ {
+  "id": "test-dsa-2",
+  "category": "dsa",
+  "company": "Google",
+  "source": "claude-original",
+  "sourceUrl": "",
+  "sourcePostId": "",
+  "reported": false,
+  "addedAt": "2026-12-01T00:00:00Z",
+  "title": "Merge meeting times",
+  "prompt": "Given a list of meeting start and end times, merge the ones that overlap and return the merged list.",
+  "clarifications": [
+   {
+    "q": "Can the input be empty?",
+    "a": "Yes, return an empty answer."
+   },
+   {
+    "q": "",
+    "a": "All values fit in normal integers."
+   }
+  ],
+  "followUps": [
+   "What if the input is too big for memory?",
+   "What if many queries come at once?",
+   "Can you do it with less extra space?"
+  ],
+  "hints": [
+   "Think about what you need to remember as you go.",
+   "A hash map or a queue may help.",
+   "Try a small example by hand first."
+  ],
+  "solution": "Approach: test solution for merge meeting times. Walk the input once and keep what you need in a map.\nComplexity: O(n) time, O(n) space.\n```python\ndef solve(xs):\n    seen = {}\n    for i, x in enumerate(xs):\n        seen[x] = i\n    return seen\n```",
+  "testCases": [
+   {
+    "input": "[1, 2, 3]",
+    "expected": "3"
+   },
+   {
+    "input": "[]",
+    "expected": "0"
+   }
+  ],
+  "docUrl": "",
+  "interviewerNotes": "Test entry for the automatic app tests. Target complexity: O(n).",
+  "followUpSolutions": [
+   "Stream the input in parts and keep a small summary.",
+   "Group the queries and answer them together.",
+   "Reuse the input array to save space."
+  ],
+  "difficulty": "medium",
+  "topics": [
+   "arrays",
+   "hashing"
+  ]
+ },
+ {
+  "id": "test-dsa-3",
+  "category": "dsa",
+  "company": "Google",
+  "source": "claude-original",
+  "sourceUrl": "",
+  "sourcePostId": "",
+  "reported": false,
+  "addedAt": "2026-12-01T00:00:00Z",
+  "title": "Longest run without repeats",
+  "prompt": "Given a string, return the length of the longest part with no repeated letter.",
+  "clarifications": [
+   {
+    "q": "Can the input be empty?",
+    "a": "Yes, return an empty answer."
+   },
+   {
+    "q": "",
+    "a": "All values fit in normal integers."
+   }
+  ],
+  "followUps": [
+   "What if the input is too big for memory?",
+   "What if many queries come at once?",
+   "Can you do it with less extra space?"
+  ],
+  "hints": [
+   "Think about what you need to remember as you go.",
+   "A hash map or a queue may help.",
+   "Try a small example by hand first."
+  ],
+  "solution": "Approach: test solution for longest run without repeats. Walk the input once and keep what you need in a map.\nComplexity: O(n) time, O(n) space.\n```python\ndef solve(xs):\n    seen = {}\n    for i, x in enumerate(xs):\n        seen[x] = i\n    return seen\n```",
+  "testCases": [
+   {
+    "input": "[1, 2, 3]",
+    "expected": "3"
+   },
+   {
+    "input": "[]",
+    "expected": "0"
+   }
+  ],
+  "docUrl": "",
+  "interviewerNotes": "Test entry for the automatic app tests. Target complexity: O(n).",
+  "followUpSolutions": [
+   "Stream the input in parts and keep a small summary.",
+   "Group the queries and answer them together.",
+   "Reuse the input array to save space."
+  ],
+  "difficulty": "medium",
+  "topics": [
+   "arrays",
+   "hashing"
+  ]
+ },
+ {
+  "id": "test-dsa-4",
+  "category": "dsa",
+  "company": "Google",
+  "source": "claude-original",
+  "sourceUrl": "",
+  "sourcePostId": "",
+  "reported": false,
+  "addedAt": "2026-12-01T00:00:00Z",
+  "title": "Count islands on a map",
+  "prompt": "Given a grid of 1s (land) and 0s (water), count the groups of land that touch up, down, left or right.",
+  "clarifications": [
+   {
+    "q": "Can the input be empty?",
+    "a": "Yes, return an empty answer."
+   },
+   {
+    "q": "",
+    "a": "All values fit in normal integers."
+   }
+  ],
+  "followUps": [
+   "What if the input is too big for memory?",
+   "What if many queries come at once?",
+   "Can you do it with less extra space?"
+  ],
+  "hints": [
+   "Think about what you need to remember as you go.",
+   "A hash map or a queue may help.",
+   "Try a small example by hand first."
+  ],
+  "solution": "Approach: test solution for count islands on a map. Walk the input once and keep what you need in a map.\nComplexity: O(n) time, O(n) space.\n```python\ndef solve(xs):\n    seen = {}\n    for i, x in enumerate(xs):\n        seen[x] = i\n    return seen\n```",
+  "testCases": [
+   {
+    "input": "[1, 2, 3]",
+    "expected": "3"
+   },
+   {
+    "input": "[]",
+    "expected": "0"
+   }
+  ],
+  "docUrl": "",
+  "interviewerNotes": "Test entry for the automatic app tests. Target complexity: O(n).",
+  "followUpSolutions": [
+   "Stream the input in parts and keep a small summary.",
+   "Group the queries and answer them together.",
+   "Reuse the input array to save space."
+  ],
+  "difficulty": "medium",
+  "topics": [
+   "arrays",
+   "hashing"
+  ]
+ },
+ {
+  "id": "test-dsa-5",
+  "category": "dsa",
+  "company": "Google",
+  "source": "claude-original",
+  "sourceUrl": "",
+  "sourcePostId": "",
+  "reported": false,
+  "addedAt": "2026-12-01T00:00:00Z",
+  "title": "Rate limiter for messages",
+  "prompt": "Build a logger that prints a message only if the same message was not printed in the last 10 seconds.",
+  "clarifications": [
+   {
+    "q": "Can the input be empty?",
+    "a": "Yes, return an empty answer."
+   },
+   {
+    "q": "",
+    "a": "All values fit in normal integers."
+   }
+  ],
+  "followUps": [
+   "What if the input is too big for memory?",
+   "What if many queries come at once?",
+   "Can you do it with less extra space?"
+  ],
+  "hints": [
+   "Think about what you need to remember as you go.",
+   "A hash map or a queue may help.",
+   "Try a small example by hand first."
+  ],
+  "solution": "Approach: test solution for rate limiter for messages. Walk the input once and keep what you need in a map.\nComplexity: O(n) time, O(n) space.\n```python\ndef solve(xs):\n    seen = {}\n    for i, x in enumerate(xs):\n        seen[x] = i\n    return seen\n```",
+  "testCases": [
+   {
+    "input": "[1, 2, 3]",
+    "expected": "3"
+   },
+   {
+    "input": "[]",
+    "expected": "0"
+   }
+  ],
+  "docUrl": "",
+  "interviewerNotes": "Test entry for the automatic app tests. Target complexity: O(n).",
+  "followUpSolutions": [
+   "Stream the input in parts and keep a small summary.",
+   "Group the queries and answer them together.",
+   "Reuse the input array to save space."
+  ],
+  "difficulty": "medium",
+  "topics": [
+   "arrays",
+   "hashing"
+  ]
+ },
+ {
+  "id": "test-dsa-6",
+  "category": "dsa",
+  "company": "Google",
+  "source": "claude-original",
+  "sourceUrl": "",
+  "sourcePostId": "",
+  "reported": false,
+  "addedAt": "2026-12-01T00:00:00Z",
+  "title": "Shortest path in a maze",
+  "prompt": "Given a grid with walls, find the fewest steps from the top-left to the bottom-right corner.",
+  "clarifications": [
+   {
+    "q": "Can the input be empty?",
+    "a": "Yes, return an empty answer."
+   },
+   {
+    "q": "",
+    "a": "All values fit in normal integers."
+   }
+  ],
+  "followUps": [
+   "What if the input is too big for memory?",
+   "What if many queries come at once?",
+   "Can you do it with less extra space?"
+  ],
+  "hints": [
+   "Think about what you need to remember as you go.",
+   "A hash map or a queue may help.",
+   "Try a small example by hand first."
+  ],
+  "solution": "Approach: test solution for shortest path in a maze. Walk the input once and keep what you need in a map.\nComplexity: O(n) time, O(n) space.\n```python\ndef solve(xs):\n    seen = {}\n    for i, x in enumerate(xs):\n        seen[x] = i\n    return seen\n```",
+  "testCases": [
+   {
+    "input": "[1, 2, 3]",
+    "expected": "3"
+   },
+   {
+    "input": "[]",
+    "expected": "0"
+   }
+  ],
+  "docUrl": "",
+  "interviewerNotes": "Test entry for the automatic app tests. Target complexity: O(n).",
+  "followUpSolutions": [
+   "Stream the input in parts and keep a small summary.",
+   "Group the queries and answer them together.",
+   "Reuse the input array to save space."
+  ],
+  "difficulty": "medium",
+  "topics": [
+   "arrays",
+   "hashing"
+  ]
+ },
+ {
+  "id": "test-dsa-7",
+  "category": "dsa",
+  "company": "Google",
+  "source": "claude-original",
+  "sourceUrl": "",
+  "sourcePostId": "",
+  "reported": false,
+  "addedAt": "2026-12-01T00:00:00Z",
+  "title": "Kth largest in a stream",
+  "prompt": "Keep track of the kth largest number as new numbers arrive one by one.",
+  "clarifications": [
+   {
+    "q": "Can the input be empty?",
+    "a": "Yes, return an empty answer."
+   },
+   {
+    "q": "",
+    "a": "All values fit in normal integers."
+   }
+  ],
+  "followUps": [
+   "What if the input is too big for memory?",
+   "What if many queries come at once?",
+   "Can you do it with less extra space?"
+  ],
+  "hints": [
+   "Think about what you need to remember as you go.",
+   "A hash map or a queue may help.",
+   "Try a small example by hand first."
+  ],
+  "solution": "Approach: test solution for kth largest in a stream. Walk the input once and keep what you need in a map.\nComplexity: O(n) time, O(n) space.\n```python\ndef solve(xs):\n    seen = {}\n    for i, x in enumerate(xs):\n        seen[x] = i\n    return seen\n```",
+  "testCases": [
+   {
+    "input": "[1, 2, 3]",
+    "expected": "3"
+   },
+   {
+    "input": "[]",
+    "expected": "0"
+   }
+  ],
+  "docUrl": "",
+  "interviewerNotes": "Test entry for the automatic app tests. Target complexity: O(n).",
+  "followUpSolutions": [
+   "Stream the input in parts and keep a small summary.",
+   "Group the queries and answer them together.",
+   "Reuse the input array to save space."
+  ],
+  "difficulty": "medium",
+  "topics": [
+   "arrays",
+   "hashing"
+  ]
+ },
+ {
+  "id": "test-dsa-8",
+  "category": "dsa",
+  "company": "Google",
+  "source": "claude-original",
+  "sourceUrl": "",
+  "sourcePostId": "",
+  "reported": false,
+  "addedAt": "2026-12-01T00:00:00Z",
+  "title": "Course order",
+  "prompt": "Given courses and the courses each one needs first, return an order to take them all, or say it can't be done.",
+  "clarifications": [
+   {
+    "q": "Can the input be empty?",
+    "a": "Yes, return an empty answer."
+   },
+   {
+    "q": "",
+    "a": "All values fit in normal integers."
+   }
+  ],
+  "followUps": [
+   "What if the input is too big for memory?",
+   "What if many queries come at once?",
+   "Can you do it with less extra space?"
+  ],
+  "hints": [
+   "Think about what you need to remember as you go.",
+   "A hash map or a queue may help.",
+   "Try a small example by hand first."
+  ],
+  "solution": "Approach: test solution for course order. Walk the input once and keep what you need in a map.\nComplexity: O(n) time, O(n) space.\n```python\ndef solve(xs):\n    seen = {}\n    for i, x in enumerate(xs):\n        seen[x] = i\n    return seen\n```",
+  "testCases": [
+   {
+    "input": "[1, 2, 3]",
+    "expected": "3"
+   },
+   {
+    "input": "[]",
+    "expected": "0"
+   }
+  ],
+  "docUrl": "",
+  "interviewerNotes": "Test entry for the automatic app tests. Target complexity: O(n).",
+  "followUpSolutions": [
+   "Stream the input in parts and keep a small summary.",
+   "Group the queries and answer them together.",
+   "Reuse the input array to save space."
+  ],
+  "difficulty": "medium",
+  "topics": [
+   "arrays",
+   "hashing"
+  ]
+ },
+ {
+  "id": "test-ai-1",
+  "category": "ai",
+  "company": "Google",
+  "source": "claude-original",
+  "sourceUrl": "",
+  "sourcePostId": "",
+  "reported": false,
+  "addedAt": "2026-12-01T00:00:00Z",
+  "title": "Word picker",
+  "prompt": "Here is a small word picker. It should return words that use only the given letters, but it returns nothing. Find the bug, then add a feature to limit the word length.",
+  "clarifications": [],
+  "followUps": [
+   "How would you test it?",
+   "What could still go wrong?"
+  ],
+  "hints": [
+   "Read the code top to bottom first.",
+   "Run it on a small input."
+  ],
+  "solution": "Test answer for fix the off-by-one in paging: the loop stops one step early; change the range end.",
+  "testCases": [],
+  "docUrl": "",
+  "interviewerNotes": "",
+  "aiType": [
+   "bug",
+   "feature"
+  ],
+  "pasteLater": null,
+  "starterCode": "def mask(word):\n    m = 0\n    for ch in word:\n        m |= 1 << (ord(ch) - 97)\n    return m\n\ndef pick(words, letters):\n    allowed = mask(letters)\n    return [w for w in words if mask(w) | allowed == 0]\n"
+ },
+ {
+  "id": "test-ai-2",
+  "category": "ai",
+  "company": "Google",
+  "source": "claude-original",
+  "sourceUrl": "",
+  "sourcePostId": "",
+  "reported": false,
+  "addedAt": "2026-12-01T00:00:00Z",
+  "title": "Add a cache to the lookup",
+  "prompt": "Here is some code. Add a cache to the lookup. Talk through what you would change and why.",
+  "clarifications": [],
+  "followUps": [
+   "How would you test it?",
+   "What could still go wrong?"
+  ],
+  "hints": [
+   "Read the code top to bottom first.",
+   "Run it on a small input."
+  ],
+  "solution": "Test answer for add a cache to the lookup: the loop stops one step early; change the range end.",
+  "testCases": [],
+  "docUrl": "",
+  "interviewerNotes": "",
+  "aiType": [
+   "feature"
+  ],
+  "pasteLater": null,
+  "starterCode": "def page(items, size, n):\n    start = n * size\n    return items[start:start + size - 1]\n"
+ },
+ {
+  "id": "test-ai-3",
+  "category": "ai",
+  "company": "Google",
+  "source": "claude-original",
+  "sourceUrl": "",
+  "sourcePostId": "",
+  "reported": false,
+  "addedAt": "2026-12-01T00:00:00Z",
+  "title": "Find the bug in the counter",
+  "prompt": "Here is some code. Find the bug in the counter. Talk through what you would change and why.",
+  "clarifications": [],
+  "followUps": [
+   "How would you test it?",
+   "What could still go wrong?"
+  ],
+  "hints": [
+   "Read the code top to bottom first.",
+   "Run it on a small input."
+  ],
+  "solution": "Test answer for find the bug in the counter: the loop stops one step early; change the range end.",
+  "testCases": [],
+  "docUrl": "",
+  "interviewerNotes": "",
+  "aiType": [
+   "bug"
+  ],
+  "pasteLater": null
+ },
+ {
+  "id": "test-ai-4",
+  "category": "ai",
+  "company": "Google",
+  "source": "claude-original",
+  "sourceUrl": "",
+  "sourcePostId": "",
+  "reported": false,
+  "addedAt": "2026-12-01T00:00:00Z",
+  "title": "Speed up the slow report",
+  "prompt": "Here is some code. Speed up the slow report. Talk through what you would change and why.",
+  "clarifications": [],
+  "followUps": [
+   "How would you test it?",
+   "What could still go wrong?"
+  ],
+  "hints": [
+   "Read the code top to bottom first.",
+   "Run it on a small input."
+  ],
+  "solution": "Test answer for speed up the slow report: the loop stops one step early; change the range end.",
+  "testCases": [],
+  "docUrl": "",
+  "interviewerNotes": "",
+  "aiType": [
+   "bug"
+  ],
+  "pasteLater": null,
+  "starterCode": "def page(items, size, n):\n    start = n * size\n    return items[start:start + size - 1]\n"
+ },
+ {
+  "id": "test-ai-5",
+  "category": "ai",
+  "company": "Google",
+  "source": "claude-original",
+  "sourceUrl": "",
+  "sourcePostId": "",
+  "reported": false,
+  "addedAt": "2026-12-01T00:00:00Z",
+  "title": "Explain this list helper",
+  "prompt": "Here is some code. Explain this list helper. Talk through what you would change and why.",
+  "clarifications": [],
+  "followUps": [
+   "How would you test it?",
+   "What could still go wrong?"
+  ],
+  "hints": [
+   "Read the code top to bottom first.",
+   "Run it on a small input."
+  ],
+  "solution": "Test answer for explain this list helper: the loop stops one step early; change the range end.",
+  "testCases": [],
+  "docUrl": "",
+  "interviewerNotes": "",
+  "aiType": [
+   "fluency"
+  ],
+  "pasteLater": null
+ },
+ {
+  "id": "test-ai-6",
+  "category": "ai",
+  "company": "Google",
+  "source": "claude-original",
+  "sourceUrl": "",
+  "sourcePostId": "",
+  "reported": false,
+  "addedAt": "2026-12-01T00:00:00Z",
+  "title": "Rename and tidy the module",
+  "prompt": "Here is some code. Rename and tidy the module. Talk through what you would change and why.",
+  "clarifications": [],
+  "followUps": [
+   "How would you test it?",
+   "What could still go wrong?"
+  ],
+  "hints": [
+   "Read the code top to bottom first.",
+   "Run it on a small input."
+  ],
+  "solution": "Test answer for rename and tidy the module: the loop stops one step early; change the range end.",
+  "testCases": [],
+  "docUrl": "",
+  "interviewerNotes": "",
+  "aiType": [
+   "fluency"
+  ],
+  "pasteLater": null
+ },
+ {
+  "id": "test-beh-1",
+  "category": "behavioral",
+  "company": "Google",
+  "source": "claude-original",
+  "sourceUrl": "",
+  "sourcePostId": "",
+  "reported": false,
+  "addedAt": "2026-12-01T00:00:00Z",
+  "title": "Tell me about a time you disagreed with a teammate.",
+  "prompt": "Tell me about a time you disagreed with a teammate.",
+  "clarifications": [],
+  "followUps": [
+   "What did you do next?",
+   "What would you do differently?"
+  ],
+  "hints": [],
+  "solution": null,
+  "testCases": [],
+  "docUrl": "",
+  "interviewerNotes": "",
+  "theme": "Collaboration",
+  "lookingFor": "A clear story with what they did, why, and what happened."
+ },
+ {
+  "id": "test-beh-2",
+  "category": "behavioral",
+  "company": "Google",
+  "source": "claude-original",
+  "sourceUrl": "",
+  "sourcePostId": "",
+  "reported": false,
+  "addedAt": "2026-12-01T00:00:00Z",
+  "title": "Tell me about a time a plan changed at the last minute.",
+  "prompt": "Tell me about a time a plan changed at the last minute.",
+  "clarifications": [],
+  "followUps": [
+   "What did you do next?",
+   "What would you do differently?"
+  ],
+  "hints": [],
+  "solution": null,
+  "testCases": [],
+  "docUrl": "",
+  "interviewerNotes": "",
+  "theme": "Ambiguity and change",
+  "lookingFor": "A clear story with what they did, why, and what happened."
+ },
+ {
+  "id": "test-beh-3",
+  "category": "behavioral",
+  "company": "Google",
+  "source": "claude-original",
+  "sourceUrl": "",
+  "sourcePostId": "",
+  "reported": false,
+  "addedAt": "2026-12-01T00:00:00Z",
+  "title": "Tell me about a time you helped someone new on the team.",
+  "prompt": "Tell me about a time you helped someone new on the team.",
+  "clarifications": [],
+  "followUps": [
+   "What did you do next?",
+   "What would you do differently?"
+  ],
+  "hints": [],
+  "solution": null,
+  "testCases": [],
+  "docUrl": "",
+  "interviewerNotes": "",
+  "theme": "Helping others",
+  "lookingFor": "A clear story with what they did, why, and what happened."
+ },
+ {
+  "id": "test-beh-4",
+  "category": "behavioral",
+  "company": "Google",
+  "source": "claude-original",
+  "sourceUrl": "",
+  "sourcePostId": "",
+  "reported": false,
+  "addedAt": "2026-12-01T00:00:00Z",
+  "title": "Tell me about a mistake you made and what you learned.",
+  "prompt": "Tell me about a mistake you made and what you learned.",
+  "clarifications": [],
+  "followUps": [
+   "What did you do next?",
+   "What would you do differently?"
+  ],
+  "hints": [],
+  "solution": null,
+  "testCases": [],
+  "docUrl": "",
+  "interviewerNotes": "",
+  "theme": "Learning",
+  "lookingFor": "A clear story with what they did, why, and what happened."
+ }
+]
